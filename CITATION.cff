@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this software, please cite it using these metadata."
+type: software
+title: "heapdex"
+abstract: >-
+  Indexed priority queues for Rust: PriorityQueue (a 4-ary max-heap) and DoublePriorityQueue
+  (a min-max heap), each over a dense position index into a hash table, so an item's priority
+  can be changed and an item removed in O(log n). API-compatible with the priority-queue crate
+  2.7. No unsafe code; no_std plus alloc; Rust 1.65.
+authors:
+  - family-names: "Braun"
+    given-names: "Thomas"
+version: "0.1.0"
+date-released: "2026-12-23"
+license: "MIT OR Apache-2.0"
+repository-code: "https://github.com/Avarok-Cybersecurity/heapdex"
+url: "https://heapdex.avarok.net"
+keywords:
+  - "priority-queue"
+  - "indexed-priority-queue"
+  - "heap"
+  - "min-max-heap"
+  - "d-ary-heap"
+  - "rust"
+  - "no-std"

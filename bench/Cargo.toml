@@ -1,0 +1,20 @@
+[package]
+name = "heapdex-bench"
+version = "0.0.0"
+edition = "2021"
+publish = false
+description = "Benchmark harness: one (family, contender, workload, n) cell per process, one JSON line out."
+license = "MIT OR Apache-2.0"
+
+# Its own workspace: the contenders below are benchmark baselines only and never part of
+# heapdex's dependency graph.
+[workspace]
+
+[dependencies]
+heapdex = { path = ".." }
+priority-queue = "=2.7.0"
+keyed_priority_queue = "=0.4.2"
+
+[profile.release]
+codegen-units = 1
+lto = "thin"
