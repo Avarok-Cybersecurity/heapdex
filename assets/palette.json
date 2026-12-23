@@ -1,0 +1,8 @@
+{
+  "name": "heapdex",
+  "accent": { "light": "#0e7490", "dark": "#22d3ee" },
+  "mark": {
+    "light": { "heap": "#6E59A5", "top": "#0e7490" },
+    "dark": { "heap": "#9B87F5", "top": "#22d3ee" }
+  }
+}
