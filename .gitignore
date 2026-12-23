@@ -5,3 +5,4 @@ fuzz/corpus/
 fuzz/artifacts/
 site/node_modules/
 site/dist/
+bench/target/
