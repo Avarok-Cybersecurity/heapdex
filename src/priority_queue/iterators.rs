@@ -1,4 +1,4 @@
-//! Iterators specific to [`PriorityQueue`](super::PriorityQueue).
+//! Iterators specific to [`PriorityQueue`].
 
 use core::hash::BuildHasher;
 use core::marker::PhantomData;

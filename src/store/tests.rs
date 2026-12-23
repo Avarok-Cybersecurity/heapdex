@@ -1,3 +1,5 @@
+extern crate std;
+
 use super::*;
 use alloc::vec::Vec;
 use std::collections::hash_map::RandomState;

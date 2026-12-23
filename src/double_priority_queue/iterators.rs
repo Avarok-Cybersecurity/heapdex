@@ -1,4 +1,4 @@
-//! Iterators specific to [`DoublePriorityQueue`](super::DoublePriorityQueue).
+//! Iterators specific to [`DoublePriorityQueue`].
 
 use core::hash::BuildHasher;
 use core::marker::PhantomData;

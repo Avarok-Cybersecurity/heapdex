@@ -1,4 +1,4 @@
-//! [`DoubleDoublePriorityQueue`]: a queue of unique items whose least and greatest elements can
+//! [`DoublePriorityQueue`]: a queue of unique items whose least and greatest elements can
 //! both be taken, built on a min-max heap with a position index.
 
 use core::hash::{BuildHasher, Hash};
