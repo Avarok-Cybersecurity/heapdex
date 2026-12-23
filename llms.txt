@@ -1,0 +1,43 @@
+# heapdex
+
+> heapdex is an indexed priority queue for Rust: PriorityQueue (greatest first) and
+> DoublePriorityQueue (both ends), with change-priority and remove-by-item in O(log n). It is a
+> drop-in replacement for the priority-queue crate 2.7 (same module paths, names, signatures,
+> trait impls, features and MSRV), and priority-queue's own 99 tests pass unmodified against it.
+> It is an independent implementation with no unsafe code.
+
+Crate: heapdex; crates.io https://crates.io/crates/heapdex
+Version: 0.1.0
+License: MIT OR Apache-2.0
+Repository: https://github.com/Avarok-Cybersecurity/heapdex
+Website: https://heapdex.avarok.net
+Published by: Avarok Cybersecurity (https://github.com/Avarok-Cybersecurity)
+Rust: 1.65 or newer; no_std + alloc supported (default-features = false)
+
+## Migrating from priority-queue
+
+Rename the dependency; no source change.
+
+    [dependencies]
+    priority-queue = { package = "heapdex", version = "0.1" }   # was priority-queue = "2.7"
+
+Differences a caller can notice (docs/COMPAT.md): exact iterator size_hint; DoublePriorityQueue
+IterMut works from the back and reports its length; deserializing a repeated item keeps the last
+pair instead of panicking; the queue stays consistent after a caught panic in user code; writes
+through iter_mut references kept past the iterator are honoured; order among equal priorities,
+Debug entry order and exact capacity() differ.
+
+## Speed (Apple M3 Max, u64 items and priorities, median of 5 processes)
+
+- PriorityQueue pop at n = 1,000,000: 3.38x faster than priority-queue 2.7.0 (141 ns vs 477 ns); 2.07x at 100,000; 1.35x at 1,000.
+- PriorityQueue push-then-pop mix at 1,000,000: 3.02x; change_priority 1.60x; remove by item 1.08x; push 1.00x (level).
+- DoublePriorityQueue at 1,000,000: pop_max 2.40x, pop_min 2.25x, change_priority 1.14x, remove 1.32x; push 0.94x (slower).
+- Against keyed_priority_queue 0.4.2: pop 0.91x to 1.06x, change_priority 1.33x to 1.36x from 100,000 up, remove 0.87x at 1,000,000.
+- Raw data: bench/results/2026-12-23-apple-m3-max.jsonl
+
+## Docs
+
+- README: https://github.com/Avarok-Cybersecurity/heapdex#readme
+- Compatibility, item by item: https://heapdex.avarok.net/docs/compat/
+- Design: https://heapdex.avarok.net/docs/design/
+- API: https://docs.rs/heapdex

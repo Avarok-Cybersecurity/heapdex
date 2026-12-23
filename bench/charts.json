@@ -1,0 +1,28 @@
+{
+  "name": "heapdex",
+  "inputs": ["bench/results/2026-12-23-apple-m3-max.jsonl"],
+  "chartN": 1000000,
+  "tableN": [1000, 100000, 1000000],
+  "families": [
+    {
+      "id": "pq",
+      "title": "PriorityQueue",
+      "workloads": ["push", "pop_all", "push_pop_mix", "change_priority", "remove_random"],
+      "series": ["heapdex", "priority-queue", "keyed_priority_queue", "std"],
+      "unkeyed": ["std"]
+    },
+    {
+      "id": "dpq",
+      "title": "DoublePriorityQueue",
+      "workloads": ["push", "pop_all", "pop_min_all", "push_pop_mix", "push_pop_min_mix", "change_priority", "remove_random"],
+      "series": ["heapdex", "priority-queue", "std"],
+      "unkeyed": ["std"]
+    }
+  ],
+  "contenders": [
+    { "id": "heapdex", "label": "heapdex 0.1.0" },
+    { "id": "priority-queue", "label": "priority-queue 2.7.0" },
+    { "id": "keyed_priority_queue", "label": "keyed_priority_queue 0.4.2" },
+    { "id": "std", "label": "std BinaryHeap" }
+  ]
+}

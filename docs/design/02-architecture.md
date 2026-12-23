@@ -1,0 +1,84 @@
+# 02 Architecture
+
+## One store, two heap disciplines
+
+Both queues are the same indexed store with a different ordering discipline:
+
+```
+Store<I, H>             items: Vec<I>       insertion ("slot") order, swap-remove
+                        meta: Vec<Meta>     the item's hash and its table bucket index
+                        table: HashTable<usize>   hash -> slot (hashbrown, no hashing on resize)
+                        hasher: H
+Heap<P, D>              nodes: Vec<Node<P>> Node { priority: P, slot: usize }, in heap order
+                        pos: Vec<usize>     slot -> index of its node in `nodes`
+D = Max4                PriorityQueue: a 4-ary max-heap
+D = MinMax              DoublePriorityQueue: a min-max heap (Atkinson et al., 1986)
+```
+
+The priority lives **inside the heap node**, next to the slot number. Every comparison a
+sift makes reads contiguous memory: the four children of node `i` are `nodes[4i+1..=4i+4]`,
+one or two cache lines. The item is touched only when it is looked up, returned or dropped.
+
+## Invariants
+
+1. `items`, `meta` and `pos` have the same length `n`; `nodes` has length `n`.
+2. `pos` and the `slot` fields are inverse permutations: `nodes[pos[s]].slot == s`.
+3. `table` holds exactly the slots `0..n`, slot `s` in bucket `meta[s].bucket` under
+   `meta[s].hash`, and `meta[s].hash` is the
+   hash of `items[s]` under `hasher`.
+4. `nodes` satisfies the discipline's order (max-heap or min-max heap) whenever the
+   `unordered` marker is clear. `iter_mut`, `extract_if`, `retain`, bulk inserts and every
+   sift set it before user code can run and clear it when the order holds again. While it is
+   set, the next operation that relies on the order rebuilds the heap first (O(n)), and
+   `peek`/`peek_min`/`peek_max`, which have no `P: Ord` bound, find the ends with linear scans
+   captured where `P: Ord` was known.
+
+Invariants 1–3 hold after every statement that user code can observe, including when a user
+`Ord`, `Hash`, `Eq` or closure panics: hashing and lookups happen before anything is
+mutated, and a sift is a sequence of swaps, each followed by the two `pos` writes it implies,
+with comparisons (the only user code) between them. A caught panic can leave invariant 4
+broken (wrong order), never 1–3 (memory and bookkeeping). No `unsafe` anywhere.
+
+## Operations
+
+- **push**: hash once; probe the table. Present: replace the priority in its node and
+  re-sift that node. Absent: append to `items`/`meta`, insert into the table, append a
+  node, sift up.
+- **pop / pop_min / pop_max**: take the node at the end, move it to the root (or to the
+  max position), sift; then swap-remove the slot from `items`/`meta`/`pos` and repoint the
+  one table entry and the one node of the element that moved into the freed slot. Each
+  slot records its bucket index, so neither table update probes the table or calls the
+  user's `Hash`/`Eq`; bucket indices are re-read after any resize or in-place rehash.
+- **change_priority / remove**: one hash and one probe, then the same node fix-up.
+- **iter_mut / retain / extract_if**: first permute `nodes` so that `nodes[s].slot == s`
+  (an O(n) cycle walk). Items and priorities are then two slices in the same order and can be
+  borrowed mutably side by side without `unsafe`. There is no `Drop` repair: the yielded
+  references may outlive the iterator (the signature allows it), so the rebuild waits for the
+  next operation that needs the order, by which time every write has landed. A leaked
+  iterator or a caught panic is handled the same way.
+- **retain / retain_mut**: keep the survivors' relative order (as `Vec::retain`), using slot
+  swaps that repoint the table through the recorded bucket indices.
+- **into_iter / drain / serialize**: the same alignment, then two vector iterators zipped,
+  which gives double-ended, exact-size iterators in slot order.
+
+## Heap disciplines
+
+`Max4`: 4-ary max-heap; parent of `i` is `(i - 1) / 4`. Sift-up compares with the parent,
+sift-down picks the greatest of up to four children. Building is bottom-up from the last
+parent.
+
+`MinMax`: levels alternate between min levels (even depth) and max levels. The minimum is the
+root; the maximum is the greater of the root's children. A node changed at position `i` is
+repaired by: if it is on a min level and greater than its parent (a max level), swap them,
+bubble the parent position up along max levels and trickle the old parent value down from
+`i`; mirror for max levels; otherwise bubble up along same-type grandparents and, if it did
+not move, trickle down. This one routine serves push (`i = n - 1`), removal at `i` (the last
+node moved into `i`) and every priority change.
+
+## Module map
+
+`src/store/` (items, hashes, bucket indices, table), `src/heap/{mod,max4,minmax}.rs`
+(nodes, positions, disciplines), `src/indexed/` (the queue core: keyed, bulk, parts),
+`src/priority_queue/` and
+`src/double_priority_queue/` (the public types: thin delegation with the target's exact
+impl-block bounds), `src/core_iterators.rs`, `src/serde_impls.rs`, `src/error.rs`.

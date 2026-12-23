@@ -1,0 +1,39 @@
+name: upstream suite
+
+# Runs priority-queue 2.7.0's own integration tests (tests/priority_queue.rs and
+# tests/double_priority_queue.rs at the 2.7.0 tag), unmodified, against heapdex, for every
+# feature set and in debug and release. The files are downloaded at a pinned commit and never
+# committed. See compat/run-upstream-suite.sh.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  suite:
+    name: priority-queue 2.7.0 tests (${{ matrix.profile || 'debug' }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        profile: ["", "--release"]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - run: bash compat/run-upstream-suite.sh "$RUNNER_TEMP/upstream" ${{ matrix.profile }} | tee "$RUNNER_TEMP/suite.log"
+      - name: Summary
+        if: always()
+        run: grep -E '^(test result|FAILED)' "$RUNNER_TEMP/suite.log" | tee -a "$GITHUB_STEP_SUMMARY"

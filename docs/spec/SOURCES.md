@@ -54,6 +54,7 @@ own code:
 | `src/bin/stdprobe.rs` | `TryReserveError` from std, `source()`, custom `Equivalent` probe |
 | `src/bin/dbg.rs` | Debug samples, retain visit order, cross-hasher equality |
 | `src/bin/fromvec.rs`, `src/bin/payload.rs`, `src/bin/extra.rs` | duplicate handling in From/collect/extend, misc |
+| `src/bin/append_order.rs`, `retain_order.rs`, `removal_order.rs` | iteration order after append / retain / retain_mut / extract_if (`removal-order.md`) |
 | `src/bin/probe_perf.rs` | timing probe |
 | `nostd-probe/` | `default-features = false` compile probes |
 | `bench-probe/` | docs rendered with `benchmarks` feature, diffed |
@@ -70,6 +71,7 @@ Commands run (all with `CARGO_BUILD_JOBS=4`):
     cargo run --bin edge | lens | tokens | serr | stdprobe | dbg | fromvec | payload | extra
     cargo run --bin itermut -- {len,back,rev,fwd,count}; cargo run --release --bin itermut -- …
     (nostd-probe) CARGO_TARGET_DIR=../target-nostd cargo check   # once per probe snippet
+    cargo run --bin append_order; cargo run --bin retain_order; cargo run --bin removal_order
     cargo build --release --bin probe_perf; ./target/release/probe_perf   # twice
     curl -s https://index.crates.io/…; curl -s -A "speclab-client (generic)" https://crates.io/api/v1/…
     curl -s https://raw.githubusercontent.com/garro95/priority-queue/2.7.0/{README.md,Cargo.toml,…}

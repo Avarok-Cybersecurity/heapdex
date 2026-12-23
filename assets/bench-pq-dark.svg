@@ -1,0 +1,63 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 900 550" width="900" height="550" role="img" aria-label="PriorityQueue">
+<rect width="900" height="550" fill="#16131f"/>
+<g font-family="ui-sans-serif, -apple-system, 'Segoe UI', Helvetica, Arial, sans-serif">
+<text x="20" y="30" font-size="18" font-weight="600" fill="#f1eefb">PriorityQueue</text>
+<text x="20" y="52" font-size="13" fill="#b9b2cf">ns per operation, n = 1,000,000, median of 5 processes, log scale, lower is better</text>
+<line x1="150.0" y1="64" x2="150.0" y2="510" stroke="#2e2a3b"/>
+<text x="150.0" y="526" font-size="11" text-anchor="middle" fill="#b9b2cf">1.00 ns</text>
+<line x1="363.3" y1="64" x2="363.3" y2="510" stroke="#2e2a3b"/>
+<text x="363.3" y="526" font-size="11" text-anchor="middle" fill="#b9b2cf">10.0 ns</text>
+<line x1="576.7" y1="64" x2="576.7" y2="510" stroke="#2e2a3b"/>
+<text x="576.7" y="526" font-size="11" text-anchor="middle" fill="#b9b2cf">100 ns</text>
+<line x1="790.0" y1="64" x2="790.0" y2="510" stroke="#2e2a3b"/>
+<text x="790.0" y="526" font-size="11" text-anchor="middle" fill="#b9b2cf">1.00 µs</text>
+<text x="140" y="108" font-size="13" text-anchor="end" fill="#f1eefb">push</text>
+<rect x="150" y="70" width="375.5" height="14" rx="2" fill="#22d3ee"/>
+<text x="531.5" y="81" font-size="11" fill="#b9b2cf">57.5 ns</text>
+<rect x="150" y="87" width="375.3" height="14" rx="2" fill="#9b87f5"/>
+<text x="531.3" y="98" font-size="11" fill="#b9b2cf">57.5 ns</text>
+<rect x="150" y="104" width="369.2" height="14" rx="2" fill="#5c5872"/>
+<text x="525.2" y="115" font-size="11" fill="#b9b2cf">53.8 ns</text>
+<rect x="150" y="121" width="208.4" height="14" rx="2" fill="#8d88a3"/>
+<text x="364.4" y="132" font-size="11" fill="#b9b2cf">9.48 ns</text>
+<text x="140" y="194" font-size="13" text-anchor="end" fill="#f1eefb">pop_all</text>
+<rect x="150" y="156" width="458.6" height="14" rx="2" fill="#22d3ee"/>
+<text x="614.6" y="167" font-size="11" fill="#b9b2cf">141 ns</text>
+<rect x="150" y="173" width="571.3" height="14" rx="2" fill="#9b87f5"/>
+<text x="727.3" y="184" font-size="11" fill="#b9b2cf">477 ns</text>
+<rect x="150" y="190" width="464.0" height="14" rx="2" fill="#5c5872"/>
+<text x="620.0" y="201" font-size="11" fill="#b9b2cf">150 ns</text>
+<rect x="150" y="207" width="420.3" height="14" rx="2" fill="#8d88a3"/>
+<text x="576.3" y="218" font-size="11" fill="#b9b2cf">93.4 ns</text>
+<text x="140" y="280" font-size="13" text-anchor="end" fill="#f1eefb">push_pop_mix</text>
+<rect x="150" y="242" width="431.5" height="14" rx="2" fill="#22d3ee"/>
+<text x="587.5" y="253" font-size="11" fill="#b9b2cf">105 ns</text>
+<rect x="150" y="259" width="534.0" height="14" rx="2" fill="#9b87f5"/>
+<text x="690.0" y="270" font-size="11" fill="#b9b2cf">318 ns</text>
+<rect x="150" y="276" width="436.2" height="14" rx="2" fill="#5c5872"/>
+<text x="592.2" y="287" font-size="11" fill="#b9b2cf">111 ns</text>
+<rect x="150" y="293" width="388.5" height="14" rx="2" fill="#8d88a3"/>
+<text x="544.5" y="304" font-size="11" fill="#b9b2cf">66.2 ns</text>
+<text x="140" y="366" font-size="13" text-anchor="end" fill="#f1eefb">change_priority</text>
+<rect x="150" y="328" width="488.6" height="14" rx="2" fill="#22d3ee"/>
+<text x="644.6" y="339" font-size="11" fill="#b9b2cf">195 ns</text>
+<rect x="150" y="345" width="532.0" height="14" rx="2" fill="#9b87f5"/>
+<text x="688.0" y="356" font-size="11" fill="#b9b2cf">312 ns</text>
+<rect x="150" y="362" width="514.8" height="14" rx="2" fill="#5c5872"/>
+<text x="670.8" y="373" font-size="11" fill="#b9b2cf">259 ns</text>
+<text x="140" y="452" font-size="13" text-anchor="end" fill="#f1eefb">remove_random</text>
+<rect x="150" y="414" width="492.1" height="14" rx="2" fill="#22d3ee"/>
+<text x="648.1" y="425" font-size="11" fill="#b9b2cf">203 ns</text>
+<rect x="150" y="431" width="499.3" height="14" rx="2" fill="#9b87f5"/>
+<text x="655.3" y="442" font-size="11" fill="#b9b2cf">219 ns</text>
+<rect x="150" y="448" width="479.4" height="14" rx="2" fill="#5c5872"/>
+<text x="635.4" y="459" font-size="11" fill="#b9b2cf">177 ns</text>
+<rect x="150" y="536" width="10" height="10" rx="2" fill="#22d3ee"/>
+<text x="164" y="545" font-size="11" fill="#f1eefb">heapdex 0.1.0</text>
+<rect x="300" y="536" width="10" height="10" rx="2" fill="#9b87f5"/>
+<text x="314" y="545" font-size="11" fill="#f1eefb">priority-queue 2.7.0</text>
+<rect x="450" y="536" width="10" height="10" rx="2" fill="#5c5872"/>
+<text x="464" y="545" font-size="11" fill="#f1eefb">keyed_priority_queue 0.4.2</text>
+<rect x="600" y="536" width="10" height="10" rx="2" fill="#8d88a3"/>
+<text x="614" y="545" font-size="11" fill="#f1eefb">std BinaryHeap</text>
+</g></svg>

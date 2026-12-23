@@ -16,6 +16,7 @@ Files in this directory:
 | `04-dpq-api.md` | `DoublePriorityQueue`: methods |
 | `05-dpq-traits.md` | `DoublePriorityQueue`: trait impls |
 | `06-iterators-and-errors.md` | all iterator types and `TryReserveError` |
+| `removal-order.md` | iteration order after append, retain, retain_mut, extract_if |
 | `edge-cases.md`, `edge-cases-2.md` | 143 recorded operation sequences and their outputs |
 | `performance-claims.md` | documented complexities, published benchmarks, my timing probe |
 | `keyed-priority-queue.md` | bench comparator: licence and the API used |
