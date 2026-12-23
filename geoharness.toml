@@ -1,0 +1,94 @@
+# GeoHarness builds, audits, gates and deploys heapdex.avarok.net with this file
+# (see .github/workflows/site.yml and https://github.com/Avarok-Cybersecurity/geoharness/blob/main/docs/config.md).
+# It sits at the repository root because the pages are generated from README.md and docs/, and
+# [content] sources may only name files inside the site directory.
+# GeoHarness rejects unknown keys and tables here (config.unknown_key), so the site generator's own
+# settings live in refresh.toml beside this file.
+#
+# Template placeholders: heapdex (e.g. vortex), heapdex.avarok.net (e.g. vortex.avarok.net), https://heapdex.avarok.net
+# (https://heapdex.avarok.net, no trailing slash; the manifest's homepage must be the same URL), {{SUMMARY}}.
+
+[site]
+origin = "https://heapdex.avarok.net"
+name = "heapdex"
+language = "en"
+
+# heapdex is written by Thomas Braun and published by Avarok. The person's @id is the one
+# thomaspbraun.com declares (https://thomaspbraun.com/#person), so both sites name one entity.
+# site/build.mjs requires kind = "person" with an organization.
+# sameAs is the one list of the author's profiles: the JSON-LD Person carries it, and the footer's
+# X link (rel="me") is its x.com entry, which site/build.mjs requires.
+[identity]
+kind = "person"
+name = "Thomas Braun"
+url = "https://thomaspbraun.com"
+sameAs = ["https://github.com/tbraun96", "https://x.com/tbraun96"]
+organization = { name = "Avarok", url = "https://avarok.net" }
+
+# An open-source library's documentation is meant to be found, quoted and learned, as on
+# geo.avarok.net and thomaspbraun.com: search, answers and training are all allowed.
+[contentSignal]
+search = true
+aiInput = true
+aiTrain = true
+
+[[bots]]
+group = "search"
+tokens = ["Googlebot", "Bingbot", "OAI-SearchBot", "Claude-SearchBot", "PerplexityBot"]
+allow = ["/"]
+
+[[bots]]
+group = "user"
+tokens = ["ChatGPT-User", "Claude-User", "Perplexity-User"]
+allow = ["/"]
+
+[[bots]]
+group = "training"
+tokens = ["GPTBot", "ClaudeBot", "Google-Extended", "Applebot-Extended", "CCBot"]
+allow = ["/"]
+
+[[bots]]
+group = "other"
+tokens = ["*"]
+allow = ["/"]
+
+# site/dist is gitignored, so each page is dated by the markdown it is generated from. site/build.mjs
+# reads this table too: it fails when a page has no entry, and prints the same date on the page.
+# One route per markdown file: README.md is "/", docs/X.md is "/docs/x/" (lower case), for every
+# directory in refresh.toml docsDirs. "/docs/" lists every docs directory's files.
+[content]
+mainSelector = "main"
+
+[content.sources]
+"/" = ["README.md"]
+"/docs/" = ["docs/*.md", "docs/design/*.md", "docs/compat/*.md"]
+"/docs/design/" = ["docs/DESIGN.md"]
+"/docs/compat/" = ["docs/COMPAT.md"]
+"/docs/design/01-interface/" = ["docs/design/01-interface.md"]
+"/docs/design/02-architecture/" = ["docs/design/02-architecture.md"]
+"/docs/design/03-speed/" = ["docs/design/03-speed.md"]
+"/docs/design/04-proof/" = ["docs/design/04-proof.md"]
+"/docs/design/05-bench/" = ["docs/design/05-bench.md"]
+"/docs/compat/behaviours/" = ["docs/compat/behaviours.md"]
+"/docs/compat/crate/" = ["docs/compat/crate.md"]
+"/docs/compat/dpq-methods/" = ["docs/compat/dpq-methods.md"]
+"/docs/compat/dpq-traits/" = ["docs/compat/dpq-traits.md"]
+"/docs/compat/iterators/" = ["docs/compat/iterators.md"]
+"/docs/compat/pq-methods/" = ["docs/compat/pq-methods.md"]
+"/docs/compat/pq-traits/" = ["docs/compat/pq-traits.md"]
+
+# Cloudflare injects the Web Analytics beacon on avarok.net; admit it in the CSP instead of failing
+# on it (the choice geo.avarok.net makes on the same zone).
+[analytics]
+cloudflareWebAnalytics = true
+
+[llms]
+summary = "heapdex is an indexed priority queue for Rust (PriorityQueue and DoublePriorityQueue: change priority and remove by item) and a drop-in replacement for the priority-queue crate 2.7: rename the dependency, no source change. priority-queue's own test suite passes unmodified. MIT OR Apache-2.0, no unsafe, no_std plus alloc, Rust 1.65."
+
+[[llms.sections]]
+title = "Project"
+routes = ["/"]
+
+[[llms.sections]]
+title = "Docs"
+routes = ["/docs/", "/docs/design/", "/docs/design/**", "/docs/compat/", "/docs/compat/**"]
