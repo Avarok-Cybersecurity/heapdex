@@ -85,8 +85,9 @@ The docs say `iter`, `iter_mut`, `into_iter`, `drain`, `into_vec`, `retain` visi
 in arbitrary order. What 2.7.0 actually does, consistently across runs:
 
 - Order is **insertion order** of distinct items (a duplicate push keeps the original slot).
-- Removing an element (by `remove`, `pop`, `pop_if`, `extract_if`, `retain`) moves the
-  element that was **last** in that order into the removed element's slot.
+- Removing an element by `remove`, `pop`, `pop_if` or `extract_if` moves the element that
+  was **last** in that order into the removed element's slot. `retain`/`retain_mut` instead
+  keep survivors in their relative order. `append` has its own rule. See `removal-order.md`.
   Example: order `[a, b, c, d, e]`, remove `b` → `[a, e, c, d]`; then pop `e` →
   `[a, d, c]`.
 - `change_priority` does not change the order.
