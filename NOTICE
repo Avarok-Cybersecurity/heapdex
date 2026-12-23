@@ -1,0 +1,27 @@
+heapdex is an independent implementation of an indexed priority queue (a 4-ary max-heap
+and a min-max heap, each over a dense position index into a hash table) written from a
+clean-room behavioural specification (docs/spec/) and from the published algorithm
+literature:
+
+  * Williams, "Algorithm 232: Heapsort" (CACM, 1964)
+  * Floyd, "Algorithm 245: Treesort 3" (CACM, 1964), bottom-up heap construction
+  * Johnson, "Priority queues with update and finding minimum spanning trees"
+    (Information Processing Letters, 1975), d-ary heaps
+  * Atkinson, Sack, Santoro and Strothotte, "Min-Max Heaps and Generalized Priority
+    Queues" (CACM, 1986)
+
+Its public API is compatible with the priority-queue crate (2.7.0), which is licensed
+under LGPL-3.0-or-later OR MPL-2.0. No code, comments, tests or documentation text was
+taken from that crate or from any other copyleft project. The specification was written
+by a separate author from its public API documentation, README, issue tracker and
+black-box behaviour; the implementers worked from that specification only and never read
+the source of priority-queue.
+
+priority-queue 2.7.0 is used as a development-only dependency, as a black-box oracle in
+differential tests and as a benchmark baseline, and its own test suite is downloaded at a
+pinned commit and run unmodified in CI (compat/run-upstream-suite.sh). None of these is
+part of any published build, and the suite's files are never committed here.
+
+keyed_priority_queue 0.4.2 (MIT) is a benchmark baseline only.
+
+The brand assets under assets/ are heapdex's own.

@@ -1,0 +1,27 @@
+# 04 Proof plan
+
+| Layer | What | Where |
+|---|---|---|
+| Unit | each heap discipline against its order and the position index after random pushes, changes, removals and rebuilds (proptest); the store's bucket-index cache across growth, tombstones and an in-place rehash | `src/heap/tests.rs`, `src/store/tests.rs` |
+| Contract | named tests for the spec's edge cases that are contract (not `[tie]`): construction rules, lookups, `push*` rules, `append`, `retain`, `extract_if`, traits, serde | `tests/spec_*.rs` |
+| Differential | random operation sequences (proptest, 512 cases per queue in CI) run against `priority-queue` 2.7.0 as a black-box oracle (dev-dependency). Priorities are unique, so no result depends on tie order; every return value, every `peek`, the full iteration order and every lookup must agree after each step, and serde output, `into_vec` and the sorted outputs at the end | `tests/differential_pq.rs`, `tests/differential_dpq.rs` |
+| Upstream suite | the target's `tests/priority_queue.rs` and `tests/double_priority_queue.rs` at commit `0c76fb8f`, fetched at CI time into a shim package whose library is named `priority_queue` and re-exports heapdex; run with the feature sets `""`, `std`, `serde`, `std,serde`, debug and release. Never committed, never read by implementers: only pass/fail and assertion messages | `.github/workflows/upstream-suite.yml`, `compat/run-upstream-suite.sh` |
+| Panic safety | `Ord`, `Hash`, `Eq` and closures that panic at the k-th call, caught with `catch_unwind`; afterwards every item must still be found, the heap invariants must hold after the next operation, and the queue must pop every element in order | `tests/panic_safety.rs` |
+| no_std | `cargo build --no-default-features` (with and without `serde`) for `thumbv7em-none-eabi` and `wasm32-unknown-unknown` | CI |
+| MSRV | `cargo +1.65 check` with every feature and with none | CI |
+| Miri | the unit, contract and panic-safety tests | CI |
+| Fuzz | not needed: there is no parser; serde input goes through serde's own parsers and is covered by the contract and differential tests | — |
+
+Every new check was shown to fail once (the code broken, the check run, the code restored):
+
+| Control | Check that went red |
+|---|---|
+| `Max4::fix` never sifts (`if false`) | `max4_keeps_order_and_positions` |
+| min-max `trickle_down` without the grandchild/parent swap | `minmax_keeps_order_and_positions` |
+| min-max fast path ignores the right grandchild pair | `minmax_keeps_order_and_positions` |
+| `refix` without marking the heap unordered first | `panic_safety` |
+| `max_index` without the `Some(2)` branch | `differential_dpq` |
+| `append` base rule `>` → `>=` | `differential_pq` |
+| `push_increase` comparison reversed | `differential_pq` and the upstream suite (`doublepq_tests::push_increase`) |
+| store skips re-reading bucket indices after any resize | `bucket_cache_survives_growth_tombstones_and_in_place_rehash` |
+| store re-reads bucket indices only when the bucket count changes | `bucket_cache_survives_an_in_place_rehash_after_tombstones` |
