@@ -3,9 +3,9 @@ import { fmtNs } from './data.mjs';
 
 export const THEMES = {
   light: { surface: '#fcfcfb', text: '#17151f', muted: '#55516a', grid: '#e4e2ea',
-    colors: ['#0e7490', '#6e59a5', '#b8b4c8', '#7a7590'] },
+    colors: ['#b15570', '#6e59a5', '#b8b4c8', '#7a7590'] },
   dark: { surface: '#16131f', text: '#f1eefb', muted: '#b9b2cf', grid: '#2e2a3b',
-    colors: ['#22d3ee', '#9b87f5', '#5c5872', '#8d88a3'] },
+    colors: ['#fcaab6', '#9b87f5', '#5c5872', '#8d88a3'] },
 };
 
 const esc = (s) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
