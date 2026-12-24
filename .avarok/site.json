@@ -1,6 +1,6 @@
 {
   "generated": "Generated from city.yaml in https://github.com/Avarok-Cybersecurity/avarok-map. Do not edit; open a pull request there.",
-  "generated_from": "6953fc7f5870b8165b3cf51bb84551a5cffd884b",
+  "generated_from": "ca4c8763f9453c4d9241aef9b8846db691747c50",
   "identity": {
     "category": {
       "id": "copyleft",
@@ -217,8 +217,8 @@
     "motion": "subtle",
     "palette": {
       "accent": {
-        "dark": "#22d3ee",
-        "light": "#0e7490"
+        "dark": "#fcaab6",
+        "light": "#b15570"
       },
       "brand": {
         "dark": "#fbbf24",
