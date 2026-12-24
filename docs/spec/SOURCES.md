@@ -1,6 +1,6 @@
 # Sources and lab log
 
-Spec written 2026-12-23 by the spec agent (dirty side). Target: `priority-queue` 2.7.0.
+Spec written 2026-12-23 by the spec author (dirty side). Target: `priority-queue` 2.7.0.
 
 ## What was read
 
