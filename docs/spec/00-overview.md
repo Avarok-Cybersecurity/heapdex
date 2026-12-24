@@ -1,6 +1,6 @@
 # priority-queue 2.7.0: interface contract, overview
 
-Clean-room spec written by the spec agent from public material only: the crates.io
+Clean-room spec written by the spec author from public material only: the crates.io
 registry metadata, the README at tag `2.7.0`, the rendered rustdoc item pages (signatures,
 trait-impl lists, doc prose), GitHub issues, and black-box runs of the installed crate. No
 implementation source was opened. All prose here is my own wording. See `SOURCES.md`.

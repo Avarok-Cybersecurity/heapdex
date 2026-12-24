@@ -45,7 +45,7 @@ and the double queue costs more than the single one on every operation. Queue si
 
 Machine: Apple M3 Max (16 cores), 64 GB, macOS 27.2, rustc 1.100.1 (LLVM 23.1.5),
 `aarch64-apple-darwin`. Load averages before the runs: 6.12 / 10.89 / 8.24 at session
-start, 3.56 / 5.71 / 6.65 just before run 1, 3.71–4.40 during runs (other agents were using
+start, 3.56 / 5.71 / 6.65 just before run 1, 3.71–4.40 during runs (other jobs were using
 the machine; numbers are indicative, not publication grade).
 
 Build: `cargo build --release` (default release profile, `debug = false`, no LTO, no
