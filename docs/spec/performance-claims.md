@@ -104,5 +104,5 @@ Headroom for heapdex (from this probe, before any heapdex code exists): the gap 
 priority-queue and `BinaryHeap` on `pop_all` and `push_pop_mix` at 100k–1M (2.5–6.5×), and
 the gap between keyed queues and `BinaryHeap` on `push` (4–10×, the hash insert).
 
-Reproduce: `cd ~/avarok/heapdex-speclab && CARGO_BUILD_JOBS=4 cargo build --release --bin
+Reproduce: in the separate spec workspace, `CARGO_BUILD_JOBS=4 cargo build --release --bin
 probe_perf && ./target/release/probe_perf [n ...]` (CSV on stdout).

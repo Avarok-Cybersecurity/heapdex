@@ -15,7 +15,7 @@ Spec written 2026-12-23 by the spec author (dirty side). Target: `priority-queue
 | Manifest at tag | https://raw.githubusercontent.com/garro95/priority-queue/2.7.0/Cargo.toml | features, deps, docs.rs metadata, workspace member |
 | CI workflows at tag | `…/2.7.0/.github/workflows/test.yml`, `build.yml`, `static-checks.yml` | how the suite runs |
 | no_std check manifest | `…/2.7.0/test-nostd/Cargo.toml` | test-nostd dependencies |
-| Test files (import lines only) | `…/2.7.0/tests/priority_queue.rs`, `…/2.7.0/tests/double_priority_queue.rs` | downloaded to `~/avarok/heapdex-speclab/upstream-tests/`; only `grep` of `use`/`mod`/`cfg` lines, line counts and `#[test]` counts were looked at |
+| Test files (import lines only) | `…/2.7.0/tests/priority_queue.rs`, `…/2.7.0/tests/double_priority_queue.rs` | downloaded to an `upstream-tests/` folder in a separate spec workspace; only `grep` of `use`/`mod`/`cfg` lines, line counts and `#[test]` counts were looked at |
 | Repository tree / tags | `gh api repos/garro95/priority-queue/tags`, `gh api 'repos/garro95/priority-queue/git/trees/2.7.0?recursive=1'` | tag → commit, file names |
 | GitHub issues | `gh issue list -R garro95/priority-queue --state all`; `gh issue view` 29, 61, 80, 81, 83, 86 | tie-order statement, known defects |
 | keyed_priority_queue repo listing | `gh api repos/AngelicosPhosphoros/keyed_priority_queue/contents` (names only) | licence file name `LICENSE.md` |
@@ -40,7 +40,7 @@ Apple M3 Max, 64 GB.
 
 ## Lab
 
-Directory `~/avarok/heapdex-speclab` (scratch cargo project `speclab`, edition 2024), all my
+A separate spec workspace (scratch cargo project `speclab`, edition 2024), all my
 own code:
 
 | File | Purpose |
@@ -78,4 +78,4 @@ Commands run (all with `CARGO_BUILD_JOBS=4`):
     gh api …/tags; gh api …/git/trees/2.7.0?recursive=1; gh issue list/view …
     grep -nE '^\s*(pub )?(use |extern crate|#!?\[cfg|mod )|#\[cfg' tests/*.rs   # imports only
 
-No git commands were run in `~/avarok/heapdex`; only `docs/spec/` was written there.
+No git commands were run in the implementation repository; only `docs/spec/` was written there.
