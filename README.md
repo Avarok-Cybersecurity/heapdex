@@ -13,13 +13,13 @@ alt="heapdex" height="72">
 names and signatures as the priority-queue crate 2.7. priority-queue's own test suite passes unmodified against
 heapdex. MIT OR Apache-2.0, no `unsafe`, `no_std`.
 
-[![crates.io](https://img.shields.io/crates/v/heapdex?style=flat-square&color=0e7490)](https://crates.io/crates/heapdex)
+[![crates.io](https://img.shields.io/crates/v/heapdex?style=flat-square&color=b15570)](https://crates.io/crates/heapdex)
 [![docs.rs](https://img.shields.io/docsrs/heapdex?style=flat-square)](https://docs.rs/heapdex)
 [![CI](https://img.shields.io/github/actions/workflow/status/Avarok-Cybersecurity/heapdex/ci.yml?branch=main&label=CI&style=flat-square)](https://github.com/Avarok-Cybersecurity/heapdex/actions/workflows/ci.yml)
 [![license](https://img.shields.io/badge/license-MIT%20OR%20Apache--2.0-blue?style=flat-square)](#license)
 [![MSRV](https://img.shields.io/badge/MSRV-1.65-6E59A5?style=flat-square)](#compatibility)
-[![drop-in](https://img.shields.io/badge/priority--queue%202.7-suite%20passing-0e7490?style=flat-square)](docs/COMPAT.md)
-[![speed](https://img.shields.io/badge/pop-3.38%C3%97%20faster%20than%20priority--queue-0e7490?style=flat-square)](#benchmarks)
+[![drop-in](https://img.shields.io/badge/priority--queue%202.7-suite%20passing-b15570?style=flat-square)](docs/COMPAT.md)
+[![speed](https://img.shields.io/badge/pop-3.38%C3%97%20faster%20than%20priority--queue-b15570?style=flat-square)](#benchmarks)
 
 [Quick start](#quick-start) · [Migrating from priority-queue](#migrating-from-priority-queue) ·
 [Benchmarks](#benchmarks) · [Limits](#what-this-does-not-prove) · [FAQ](#questions-people-ask) · Website:

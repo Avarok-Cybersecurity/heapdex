@@ -9,8 +9,8 @@
   <circle cx="40" cy="35" r="5.5" fill="#9B87F5"/>
   <circle cx="56" cy="35" r="5.5" fill="#9B87F5"/>
   <rect x="6" y="50" width="10" height="9" rx="2" fill="#9B87F5"/>
-  <rect x="20" y="50" width="10" height="9" rx="2" fill="#22d3ee"/>
+  <rect x="20" y="50" width="10" height="9" rx="2" fill="#fcaab6"/>
   <rect x="34" y="50" width="10" height="9" rx="2" fill="#9B87F5"/>
   <rect x="48" y="50" width="10" height="9" rx="2" fill="#9B87F5"/>
-  <circle cx="32" cy="11" r="8" fill="#22d3ee"/>
+  <circle cx="32" cy="11" r="8" fill="#fcaab6"/>
 </svg>
