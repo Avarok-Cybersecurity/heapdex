@@ -10,8 +10,8 @@ abstract: >-
 authors:
   - family-names: "Braun"
     given-names: "Thomas"
-version: "0.1.0"
-date-released: "2026-12-23"
+version: "0.1.1"
+date-released: "2026-12-31"
 license: "MIT OR Apache-2.0"
 repository-code: "https://github.com/Avarok-Cybersecurity/heapdex"
 url: "https://heapdex.avarok.net"

@@ -29,7 +29,7 @@ heapdex. MIT OR Apache-2.0, no `unsafe`, `no_std`.
 
 ---
 
-**Status.** Version 0.1.0, [on crates.io](https://crates.io/crates/heapdex).
+**Status.** Version 0.1.1, [on crates.io](https://crates.io/crates/heapdex).
 
 **What it is.** heapdex is an indexed priority queue for Rust: besides push and pop, it finds an element by its item, so
 you can change an item's priority or remove it in O(log n). `PriorityQueue` pops the greatest priority;

@@ -6,6 +6,13 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.1.1] - 2026-12-31
+
+### Fixed
+
+- The minimum hashbrown version is 0.16.1. heapdex calls functions hashbrown added in 0.16.1, so with
+  0.16.0 in a lock file 0.1.0 did not compile.
+
 ## [0.1.0] - 2026-12-23
 
 ### Added
@@ -27,5 +34,6 @@ All notable changes to this project are documented here. The format follows
   operation that needs it, so writes through references that outlive `iter_mut` are honoured.
 - See [docs/COMPAT.md](docs/COMPAT.md) for every row.
 
-[Unreleased]: https://github.com/Avarok-Cybersecurity/heapdex/compare/v0.1.0...HEAD
+[Unreleased]: https://github.com/Avarok-Cybersecurity/heapdex/compare/v0.1.1...HEAD
+[0.1.1]: https://github.com/Avarok-Cybersecurity/heapdex/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/Avarok-Cybersecurity/heapdex/releases/tag/v0.1.0

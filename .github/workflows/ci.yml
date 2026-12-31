@@ -95,6 +95,15 @@ jobs:
           grep -A1 '^name = "indexmap"' Cargo.lock
       - run: cargo +1.65 check --all-features
       - run: cargo +1.65 check --no-default-features
+      # The version Cargo.toml asks for is one it compiles with, not only the newest.
+      - name: The oldest hashbrown Cargo.toml allows
+        run: |
+          set -euo pipefail
+          oldest=$(sed -n 's/^hashbrown = { version = "\([0-9.]*\)".*/\1/p' Cargo.toml)
+          case "$oldest" in *.*.*) ;; *) oldest="$oldest.0" ;; esac
+          cargo +stable update -p "hashbrown@${oldest%.*}" --precise "$oldest"
+          cargo +stable check --all-features
+          cargo +stable check --no-default-features
 
   no-std:
     name: no_std (${{ matrix.target }})
