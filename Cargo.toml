@@ -21,7 +21,7 @@ benchmarks = []
 
 [dependencies]
 equivalent = "1.0.1"
-hashbrown = { version = "0.16.1", default-features = false }
+hashbrown = { version = "0.17.2", default-features = false }
 indexmap = { version = "2.2", default-features = false }
 serde = { version = "1", optional = true, default-features = false, features = ["alloc"] }
 
