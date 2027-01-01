@@ -8,7 +8,7 @@
 
 use alloc::vec::Vec;
 
-use self::group::{tag, Group, WIDTH};
+use self::group::{tag, Group};
 use crate::error::TryReserveError;
 
 mod group;
@@ -24,8 +24,12 @@ pub(crate) struct Filed {
 pub(crate) struct Index {
     groups: Vec<Group>,
     /// The slot in each bucket: bucket `8 * group + lane`, every eighth one unused.
-    slots: Vec<usize>,
+    slots: Vec<u32>,
 }
+
+/// The most entries a table takes for each of its groups, on average. With four of the seven
+/// buckets used, few groups are ever full, so nearly every lookup ends where it began.
+const FILL: usize = 4;
 
 /// Mixes a hasher's output with a bijection, so that hashes differing only in their low or
 /// only in their high bits belong to different groups.
@@ -33,24 +37,38 @@ pub(crate) fn spread(hash: u64) -> u64 {
     (hash ^ (hash >> 32)).wrapping_mul(0x9e37_79b9_7f4a_7c15)
 }
 
-/// The most entries `groups` groups hold: all but one in each.
+/// The most entries `groups` groups hold.
 fn room(groups: usize) -> usize {
-    groups * (WIDTH - 1)
+    groups * FILL
 }
 
-/// The groups a table for `entries` needs; none when it would have more buckets than can be
-/// counted.
+/// The groups a table for `entries` needs; none when there is no such table.
+///
+/// From seven entries on, the room is seven times a power of two: growth doubles it at the sizes
+/// where hashbrown grows, so neither is ever a step behind the other. A slot number has 32 bits.
 fn groups_for(entries: usize) -> Option<usize> {
-    if entries == 0 {
-        return Some(0);
+    if entries <= FILL {
+        return Some(entries.min(1));
     }
-    let groups = ((entries - 1) / (WIDTH - 1) + 1).checked_next_power_of_two()?;
-    groups.checked_mul(8).map(|_| groups)
+    let entries = ((entries - 1) / 7 + 1)
+        .checked_next_power_of_two()?
+        .checked_mul(7)?;
+    let groups = (entries - 1) / FILL + 1;
+    u32::try_from(room(groups)).ok().map(|_| groups)
 }
 
-/// The group a hash belongs to. Shifting in two steps makes one group the group 0.
+/// The group a hash belongs to: the top half of the hash as a fraction of all groups.
 fn home(hash: u64, groups: usize) -> usize {
-    (hash >> 1 >> (63 - groups.trailing_zeros())) as usize
+    (((hash >> 32) * groups as u64) >> 32) as usize
+}
+
+/// The group after `at`, the first one after the last.
+fn after(at: usize, groups: usize) -> usize {
+    if at + 1 == groups {
+        0
+    } else {
+        at + 1
+    }
 }
 
 /// Takes the first free bucket from the home of `hash` on.
@@ -60,7 +78,7 @@ fn place(groups: &mut [Group], hash: u64) -> usize {
         if let Some(lane) = groups[at].insert(tag(hash)) {
             return at * 8 + lane;
         }
-        at = (at + 1) & (groups.len() - 1);
+        at = after(at, groups.len());
     }
 }
 
@@ -93,7 +111,7 @@ impl Index {
         for _ in 0..groups.len() {
             let group = groups[at];
             for lane in group.with_tag(tag(hash)) {
-                let slot = self.slots[at * 8 + lane];
+                let slot = self.slots[at * 8 + lane] as usize;
                 if matches(slot) {
                     return Some(slot);
                 }
@@ -101,7 +119,7 @@ impl Index {
             if !group.passed() {
                 return None;
             }
-            at = (at + 1) & (groups.len() - 1);
+            at = after(at, groups.len());
         }
         None
     }
@@ -109,7 +127,7 @@ impl Index {
     /// Files `slot` under `hash`. The caller has reserved the room.
     pub(crate) fn insert(&mut self, hash: u64, slot: usize) -> Filed {
         let bucket = place(&mut self.groups, hash);
-        self.slots[bucket] = slot;
+        self.slots[bucket] = slot as u32;
         Filed { hash, bucket }
     }
 
@@ -119,13 +137,13 @@ impl Index {
         let mut at = home(filed.hash, self.groups.len());
         while at != last {
             self.groups[at].unpass();
-            at = (at + 1) & (self.groups.len() - 1);
+            at = after(at, self.groups.len());
         }
     }
 
     /// The item of this entry now has the slot `slot`.
     pub(crate) fn repoint(&mut self, filed: Filed, slot: usize) {
-        self.slots[filed.bucket] = slot;
+        self.slots[filed.bucket] = slot as u32;
     }
 
     pub(crate) fn clear(&mut self) {

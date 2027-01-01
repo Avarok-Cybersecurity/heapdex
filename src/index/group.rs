@@ -5,9 +5,6 @@
 //! group full and went on, so a lookup knows where to stop and a removal leaves nothing
 //! behind. Integer arithmetic compares the seven tags at once.
 
-/// Buckets in a group.
-pub(super) const WIDTH: usize = 7;
-
 const LOW: u64 = 0x0001_0101_0101_0101;
 const HIGH: u64 = 0x0080_8080_8080_8080;
 const PASSED: u32 = 56;

@@ -39,7 +39,7 @@ fn op() -> impl Strategy<Value = Op> {
 fn check(index: &Index, filed: &[Filed]) {
     let filled = index.groups.iter().enumerate();
     let filled = filled.flat_map(|(at, group)| group.filled().map(move |lane| at * 8 + lane));
-    let mut filled: Vec<(usize, usize)> = filled.map(|b| (index.slots[b], b)).collect();
+    let mut filled: Vec<(usize, usize)> = filled.map(|b| (index.slots[b] as usize, b)).collect();
     filled.sort_unstable();
     let remembered: Vec<(usize, usize)> = filed.iter().map(|f| f.bucket).enumerate().collect();
     assert_eq!(filled, remembered);
@@ -92,7 +92,7 @@ proptest! {
     fn the_table_is_the_smallest_that_has_the_room(entries in 1usize..1_000_000) {
         let groups = groups_for(entries).unwrap();
         prop_assert!(room(groups) >= entries);
-        prop_assert!(room(groups / 2) < entries);
+        prop_assert!(groups == 1 || room(groups / 2) < entries);
     }
 }
 
@@ -100,7 +100,7 @@ proptest! {
 #[test]
 #[cfg_attr(miri, ignore = "quadratic, and it has no memory of its own to check")]
 fn a_counter_at_its_limit_loses_no_entry() {
-    let n = 300 * WIDTH;
+    let n = 300 * 7;
     let mut index = Index::new();
     let mut filed = Vec::new();
     index.reserve(&mut [], n);
@@ -142,7 +142,7 @@ fn mean_probe(hashes: impl Iterator<Item = u64>) -> f64 {
     let count = index.groups.len();
     let steps = hashes.iter().enumerate().map(|(slot, &hash)| {
         let at = index.insert(hash, slot).bucket / 8;
-        (at.wrapping_sub(home(hash, count)) & (count - 1)) + 1
+        (at + count - home(hash, count)) % count + 1
     });
     steps.sum::<usize>() as f64 / hashes.len() as f64
 }
