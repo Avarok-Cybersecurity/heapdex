@@ -44,6 +44,23 @@ all four grandchildren exist, each child has a child that beats it, so only the
 grandchildren can be the most extreme descendant: three comparisons instead of five. That
 took the double queue's `pop_all` at n = 1,000 from about 69 to about 42 ns per pop.
 
+## Our own hash table against hashbrown
+
+0.1.1 used hashbrown, with its `unsafe` and its SIMD; the table in `src/index/` has neither. The Bench workflow ran both in
+one binary on GitHub's runners ([run 53077071213](https://github.com/Avarok-Cybersecurity/heapdex/actions/runs/53077071213)),
+36 cells of queue, workload and size. Above 1×, this table is faster:
+
+| Runner | Geometric mean | Lowest cell | Highest cell |
+|---|---:|---|---|
+| Linux x86-64, AMD EPYC 9V74 | 1.01× | 0.85×, `push` at 100k | 1.15×, `push_pop_mix` at 100k |
+| Linux arm64 | 1.02× | 0.85×, `change_priority` at 100k | 1.30×, `push` at 1M |
+| macOS arm64 | 1.06× | 0.81×, `push` at 100k | 1.38×, `push` at 1M |
+
+The low cells are at 100,000 because this table doubles at 98,304 entries and hashbrown at 114,688: just after doubling, a
+push has paid for a copy the other has not, and a lookup reads a larger table. At 90,000 and 120,000 entries, `push` and
+`change_priority` were 1.03–1.28× on an Apple M3 Max (median of 3, loaded machine). Filling the groups further moved the
+step past 100,000 but made `push_pop_mix` there 0.78×, so it was dropped.
+
 ## Prediction
 
 pop-all and push/pop mix at 100k–1M: 2–4× priority-queue 2.7.0. `change_priority` and

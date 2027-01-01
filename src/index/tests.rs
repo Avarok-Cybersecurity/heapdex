@@ -98,7 +98,7 @@ proptest! {
 
 /// Equal hashes pass one full group more often than its counter can say.
 #[test]
-#[cfg_attr(miri, ignore = "quadratic, and there is no unsafe code to check")]
+#[cfg_attr(miri, ignore = "quadratic, and it has no memory of its own to check")]
 fn a_counter_at_its_limit_loses_no_entry() {
     let n = 300 * WIDTH;
     let mut index = Index::new();
