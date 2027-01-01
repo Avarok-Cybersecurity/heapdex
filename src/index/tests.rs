@@ -6,16 +6,16 @@ use std::collections::hash_map::DefaultHasher;
 use std::hash::Hasher;
 
 /// Hashes whose homes collide on purpose: few distinct top bits, wrapping past the end.
-fn crowded() -> impl Strategy<Value = u64> {
+fn crowded() -> impl Strategy<Value = u32> {
     prop_oneof![
-        any::<u64>(),
-        (0u64..4, 0u64..8).prop_map(|(h, l)| h.wrapping_sub(2) << 61 | l)
+        any::<u32>(),
+        (0u32..4, 0u32..8).prop_map(|(h, l)| h.wrapping_sub(2) << 29 | l)
     ]
 }
 
 #[derive(Clone, Debug)]
 enum Op {
-    Push(u64),
+    Push(u32),
     Remove(usize),
     Swap(usize, usize),
     Reserve(usize),
@@ -39,9 +39,15 @@ fn op() -> impl Strategy<Value = Op> {
 fn check(index: &Index, filed: &[Filed]) {
     let filled = index.groups.iter().enumerate();
     let filled = filled.flat_map(|(at, group)| group.filled().map(move |lane| at * 8 + lane));
-    let mut filled: Vec<(usize, usize)> = filled.map(|b| (index.slots[b] as usize, b)).collect();
+    let mut filled: Vec<(usize, usize)> = filled
+        .map(|b| (index.slots[b / 8][b % 8] as usize, b))
+        .collect();
     filled.sort_unstable();
-    let remembered: Vec<(usize, usize)> = filed.iter().map(|f| f.bucket).enumerate().collect();
+    let remembered: Vec<(usize, usize)> = filed
+        .iter()
+        .map(|f| f.bucket as usize)
+        .enumerate()
+        .collect();
     assert_eq!(filled, remembered);
     assert!(index.capacity() >= filed.len());
     for (slot, entry) in filed.iter().enumerate() {
@@ -122,6 +128,9 @@ fn a_counter_at_its_limit_loses_no_entry() {
 fn a_size_that_does_not_exist_is_an_error() {
     assert_eq!(groups_for(usize::MAX), None);
     assert_eq!(groups_for(usize::MAX / 2), None);
+    let most = 7 << 28;
+    assert_eq!(groups_for(most).map(room), Some(most));
+    assert_eq!(groups_for(most + 1), None);
     for more in [usize::MAX, usize::MAX / 2, usize::MAX / 16] {
         assert!(Index::new().try_reserve(&mut [], more).is_err());
     }
@@ -136,12 +145,12 @@ fn an_empty_table_holds_and_finds_nothing() {
 
 /// The mean number of groups a lookup reads in a table filled to the brim.
 fn mean_probe(hashes: impl Iterator<Item = u64>) -> f64 {
-    let hashes: Vec<u64> = hashes.map(spread).collect();
+    let hashes: Vec<u32> = hashes.map(spread).collect();
     let mut index = Index::new();
     index.reserve(&mut [], hashes.len());
     let count = index.groups.len();
     let steps = hashes.iter().enumerate().map(|(slot, &hash)| {
-        let at = index.insert(hash, slot).bucket / 8;
+        let at = index.insert(hash, slot).bucket as usize / 8;
         (at + count - home(hash, count)) % count + 1
     });
     steps.sum::<usize>() as f64 / hashes.len() as f64

@@ -22,7 +22,7 @@ Each row names the spec file or edge case (`E`-number, from `docs/spec/edge-case
 One line in `Cargo.toml`, with no change to the code:
 
 ```toml
-priority-queue = { package = "heapdex", version = "=0.1.1" }
+priority-queue = { package = "heapdex", version = "=0.2.0" }
 ```
 
 or depend on `heapdex` directly and alias it once: `use heapdex as priority_queue;`. The
@@ -57,22 +57,22 @@ resolving. Code that implements or names `equivalent::Equivalent` also adds
 | 5 | Order among equal priorities | arbitrary, repeatable | arbitrary, repeatable, a different arbitrary order; unspecified in both | [behaviours](compat/behaviours.md) |
 | 6 | Caught panics in user `Ord`/`Hash`/`Eq`/closures | can leave the queue inconsistent and later index out of bounds (issue #86) | memory-safe and internally consistent; heap order may be wrong | [behaviours](compat/behaviours.md) |
 | 7 | `iter_mut` references outliving the iterator | open soundness issue #83 | fixed: no `Drop` repair; the order is rebuilt by the next operation that needs it, after the borrow has ended, so writes through such references are taken into account | [behaviours](compat/behaviours.md) |
-| 8 | Exact `capacity()` numbers and the `reserve` overflow message | the target's own numbers and text | own numbers and text; every `>=` guarantee holds and overflow still panics | [PQ methods](compat/pq-methods.md), [DPQ methods](compat/dpq-methods.md) |
+| 8 | Exact `capacity()` numbers and the `reserve` overflow message | the target's own numbers and text | own numbers and text; every `>=` guarantee holds and overflow still panics; a queue holds at most 1,879,048,192 items | [PQ methods](compat/pq-methods.md), [DPQ methods](compat/dpq-methods.md) |
 | 9 | `TryReserveError` Debug | names `IndexMap(…)` for the queue's own failures | same type, path, impls and Display text; Debug for heapdex's own failures may name a different wrapped source | [iterators](compat/iterators.md) |
 | 10 | Heap structure | heap of indexes over an index map | 4-ary heap (PQ), min-max heap (DPQ); observable only through 4 and 5 | [behaviours](compat/behaviours.md) |
-| 11 | Package name, version, licence | `priority-queue` 2.7.0, LGPL-3.0-or-later OR MPL-2.0 | `heapdex` 0.1, MIT OR Apache-2.0 | [crate](compat/crate.md) |
+| 11 | Package name, version, licence | `priority-queue` 2.7.0, LGPL-3.0-or-later OR MPL-2.0 | `heapdex` 0.2, MIT OR Apache-2.0 | [crate](compat/crate.md) |
 | 12 | `Drop` impls of `IterMut` and `ExtractIf` | rebuild the heap order when dropped | none: the order is rebuilt by the next operation on the queue that needs it (also after a leaked iterator or a caught panic); `peek`/`peek_min`/`peek_max` scan in O(n) until then | [iterators](compat/iterators.md) |
 | 13 | Lookup trait | `equivalent::Equivalent` from the crate `equivalent` | `heapdex::Equivalent`, the same shape; with the feature `equivalent` it is that crate's trait | [crate](compat/crate.md) |
 | 14 | `From<indexmap::TryReserveError>` | implemented | absent, so that indexmap is no dependency | [iterators](compat/iterators.md) |
 
-The MSRV is not a difference: the target declares 1.65, and heapdex aims for 1.65 (to be
-confirmed by CI).
+The MSRV is not a difference: the target declares 1.65, and CI builds
+heapdex with 1.65.
 
 ## Pages
 
 | Page | Covers | Rows |
 |---|---|---|
-| [compat/crate.md](compat/crate.md) | package, MSRV, features, public dependencies, module paths, no_std | 40 |
+| [compat/crate.md](compat/crate.md) | package, MSRV, features, public dependencies, module paths, no_std | 41 |
 | [compat/pq-methods.md](compat/pq-methods.md) | the 39 inherent methods of `PriorityQueue` | 39 |
 | [compat/pq-traits.md](compat/pq-traits.md) | the 12 std and 2 serde impls of `PriorityQueue` | 14 |
 | [compat/dpq-methods.md](compat/dpq-methods.md) | the 44 inherent methods of `DoublePriorityQueue` | 44 |
@@ -82,4 +82,4 @@ confirmed by CI).
 
 ## Count
 
-229 rows in total: 190 same, 39 differs.
+230 rows in total: 190 same, 40 differs.

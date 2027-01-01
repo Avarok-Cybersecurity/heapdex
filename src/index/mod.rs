@@ -16,15 +16,15 @@ mod group;
 /// The hash a slot is filed under, from [`spread`], and the bucket that holds it.
 #[derive(Clone, Copy)]
 pub(crate) struct Filed {
-    pub(crate) hash: u64,
-    bucket: usize,
+    pub(crate) hash: u32,
+    bucket: u32,
 }
 
 #[derive(Clone)]
 pub(crate) struct Index {
     groups: Vec<Group>,
-    /// The slot in each bucket: bucket `8 * group + lane`, every eighth one unused.
-    slots: Vec<u32>,
+    /// The slots of each group: bucket `8 * group + lane`, every eighth one unused.
+    slots: Vec<[u32; 8]>,
 }
 
 /// The most entries a table takes for each of its groups, on average. With four of the seven
@@ -33,8 +33,8 @@ const FILL: usize = 4;
 
 /// Mixes a hasher's output with a bijection, so that hashes differing only in their low or
 /// only in their high bits belong to different groups.
-pub(crate) fn spread(hash: u64) -> u64 {
-    (hash ^ (hash >> 32)).wrapping_mul(0x9e37_79b9_7f4a_7c15)
+pub(crate) fn spread(hash: u64) -> u32 {
+    ((hash ^ (hash >> 32)).wrapping_mul(0x9e37_79b9_7f4a_7c15) >> 32) as u32
 }
 
 /// The most entries `groups` groups hold.
@@ -54,12 +54,12 @@ fn groups_for(entries: usize) -> Option<usize> {
         .checked_next_power_of_two()?
         .checked_mul(7)?;
     let groups = (entries - 1) / FILL + 1;
-    u32::try_from(room(groups)).ok().map(|_| groups)
+    u32::try_from(groups.checked_mul(8)?).ok().map(|_| groups)
 }
 
 /// The group a hash belongs to: the top half of the hash as a fraction of all groups.
-fn home(hash: u64, groups: usize) -> usize {
-    (((hash >> 32) * groups as u64) >> 32) as usize
+fn home(hash: u32, groups: usize) -> usize {
+    ((u64::from(hash) * groups as u64) >> 32) as usize
 }
 
 /// The group after `at`, the first one after the last.
@@ -72,7 +72,7 @@ fn after(at: usize, groups: usize) -> usize {
 }
 
 /// Takes the first free bucket from the home of `hash` on.
-fn place(groups: &mut [Group], hash: u64) -> usize {
+fn place(groups: &mut [Group], hash: u32) -> usize {
     let mut at = home(hash, groups.len());
     loop {
         if let Some(lane) = groups[at].insert(tag(hash)) {
@@ -101,7 +101,7 @@ impl Index {
     }
 
     /// The slot filed under `hash` for which `matches` is true.
-    pub(crate) fn find(&self, hash: u64, mut matches: impl FnMut(usize) -> bool) -> Option<usize> {
+    pub(crate) fn find(&self, hash: u32, mut matches: impl FnMut(usize) -> bool) -> Option<usize> {
         let groups = &self.groups[..];
         if groups.is_empty() {
             return None;
@@ -110,8 +110,11 @@ impl Index {
         // Counts that stay at their limit may mark every group as passed: one round is enough.
         for _ in 0..groups.len() {
             let group = groups[at];
+            // Copying all eight starts the read before the tags have said which one is wanted: when
+            // neither is in the cache, the two are fetched at once instead of one after the other.
+            let slots = self.slots[at];
             for lane in group.with_tag(tag(hash)) {
-                let slot = self.slots[at * 8 + lane] as usize;
+                let slot = slots[lane] as usize;
                 if matches(slot) {
                     return Some(slot);
                 }
@@ -125,15 +128,18 @@ impl Index {
     }
 
     /// Files `slot` under `hash`. The caller has reserved the room.
-    pub(crate) fn insert(&mut self, hash: u64, slot: usize) -> Filed {
+    pub(crate) fn insert(&mut self, hash: u32, slot: usize) -> Filed {
         let bucket = place(&mut self.groups, hash);
-        self.slots[bucket] = slot as u32;
-        Filed { hash, bucket }
+        self.slots[bucket / 8][bucket % 8] = slot as u32;
+        Filed {
+            hash,
+            bucket: bucket as u32,
+        }
     }
 
     pub(crate) fn remove(&mut self, filed: Filed) {
-        let last = filed.bucket / 8;
-        self.groups[last].remove(filed.bucket % 8);
+        let last = filed.bucket as usize / 8;
+        self.groups[last].remove(filed.bucket as usize % 8);
         let mut at = home(filed.hash, self.groups.len());
         while at != last {
             self.groups[at].unpass();
@@ -143,7 +149,8 @@ impl Index {
 
     /// The item of this entry now has the slot `slot`.
     pub(crate) fn repoint(&mut self, filed: Filed, slot: usize) {
-        self.slots[filed.bucket] = slot as u32;
+        let bucket = filed.bucket as usize;
+        self.slots[bucket / 8][bucket % 8] = slot as u32;
     }
 
     pub(crate) fn clear(&mut self) {
@@ -171,7 +178,7 @@ impl Index {
         let count = filed.len().checked_add(additional).and_then(groups_for);
         // No vector has `usize::MAX` slots: that is the error for a count that does not exist.
         let (mut groups, mut slots) = (Vec::new(), Vec::new());
-        slots.try_reserve_exact(count.map_or(usize::MAX, |count| count * 8))?;
+        slots.try_reserve_exact(count.unwrap_or(usize::MAX))?;
         groups.try_reserve_exact(count.unwrap_or(usize::MAX))?;
         *self = Self { groups, slots };
         self.fill(filed, count.unwrap_or(0));
@@ -188,7 +195,7 @@ impl Index {
     fn rebuild(&mut self, filed: &mut [Filed], count: usize) {
         *self = Self {
             groups: Vec::with_capacity(count),
-            slots: Vec::with_capacity(count * 8),
+            slots: Vec::with_capacity(count),
         };
         self.fill(filed, count);
     }
@@ -196,7 +203,7 @@ impl Index {
     /// Files every slot again, in `count` groups. The table is empty.
     fn fill(&mut self, filed: &mut [Filed], count: usize) {
         self.groups.resize(count, Group::FREE);
-        self.slots.resize(count * 8, 0);
+        self.slots.resize(count, [0; 8]);
         for (slot, entry) in filed.iter_mut().enumerate() {
             *entry = self.insert(entry.hash, slot);
         }

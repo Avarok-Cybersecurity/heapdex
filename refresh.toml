@@ -19,7 +19,7 @@ migration = [
   "# Cargo.toml: migrating is one line",
   " [dependencies]",
   "- priority-queue = \"2.7\"",
-  "+ priority-queue = { package = \"heapdex\", version = \"=0.1.1\" }",
+  "+ priority-queue = { package = \"heapdex\", version = \"=0.2.0\" }",
 ]
 
 [[stats]]

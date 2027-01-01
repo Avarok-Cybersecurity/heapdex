@@ -1,6 +1,6 @@
 [package]
 name = "heapdex"
-version = "0.1.1"
+version = "0.2.0"
 edition = "2021"
 rust-version = "1.65"
 description = "Indexed priority queues for Rust: change priority and remove by item. A drop-in replacement for the priority-queue crate 2.7, built on a flat 4-ary heap with a dense position index."

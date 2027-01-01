@@ -29,7 +29,7 @@ heapdex. MIT OR Apache-2.0, no `unsafe`, `no_std`.
 
 ---
 
-**Status.** Version 0.1.1, [on crates.io](https://crates.io/crates/heapdex).
+**Status.** Version 0.2.0, [on crates.io](https://crates.io/crates/heapdex).
 
 **What it is.** heapdex is an indexed priority queue for Rust: besides push and pop, it finds an element by its item, so
 you can change an item's priority or remove it in O(log n). `PriorityQueue` pops the greatest priority;
@@ -50,7 +50,7 @@ Pushing into a new queue is level with priority-queue for `PriorityQueue` and 0.
 
 ```toml
 [dependencies]
-heapdex = "=0.1.1"
+heapdex = "=0.2.0"
 ```
 
 ```rust
@@ -79,7 +79,7 @@ One line in Cargo.toml; no source change:
 ```diff
  [dependencies]
 - priority-queue = "2.7"
-+ priority-queue = { package = "heapdex", version = "=0.1.1" }
++ priority-queue = { package = "heapdex", version = "=0.2.0" }
 ```
 
 The pin is exact, so no later version reaches you before you choose it. `use priority_queue::PriorityQueue;` keeps working. Every public item of priority-queue 2.7.0 maps to a row in
@@ -92,8 +92,8 @@ The pin is exact, so no later version reaches you before you choose it. `use pri
 | deserializing a repeated item | panics | the last pair wins, as `FromIterator` |
 | a panic in your `Ord`/`Hash`/`Eq`/closure, caught | can leave the queue inconsistent (#86) | the queue stays consistent |
 | writes through `iter_mut` references kept past the iterator | not re-heapified (#83) | taken into account |
-| a type of yours that implements `equivalent::Equivalent` | works in lookups | needs the feature `equivalent`, or an `impl heapdex::Equivalent` (after 0.1.1) |
-| `From<indexmap::TryReserveError>` | yes | no (after 0.1.1) |
+| a type of yours that implements `equivalent::Equivalent` | works in lookups | needs the feature `equivalent`, or an `impl heapdex::Equivalent` (since 0.2.0) |
+| `From<indexmap::TryReserveError>` | yes | no (since 0.2.0) |
 | order among equal priorities, `Debug` entry order, exact `capacity()` | its own | a different arbitrary order; same guarantees |
 
 ## Benchmarks
@@ -168,7 +168,7 @@ Machine: Apple M3 Max, 16 cores, 64 GB, Darwin 27.2.0 arm64, rustc 1.100.1 (20dd
 
 ### How it compares
 
-| | heapdex 0.1.0 | priority-queue 2.7.0 | keyed_priority_queue 0.4.2 | std `BinaryHeap` |
+| | heapdex 0.2.0 | priority-queue 2.7.0 | keyed_priority_queue 0.4.2 | std `BinaryHeap` |
 |---|---|---|---|---|
 | change priority / remove by item | yes | yes | yes | no |
 | double-ended (min and max) | `DoublePriorityQueue` | `DoublePriorityQueue` | no | no |
@@ -191,7 +191,7 @@ Machine: Apple M3 Max, 16 cores, 64 GB, Darwin 27.2.0 arm64, rustc 1.100.1 (20dd
   (1.00×) for `DoublePriorityQueue` up to 100,000.
 - **One machine, one item type.** Every number comes from one Apple M3 Max with `u64` items and priorities; larger
   items, a different hasher or another CPU will move them.
-- **Compatibility** rests on priority-queue's own 99 tests, the 229-row COMPAT table and differential tests against
+- **Compatibility** rests on priority-queue's own 99 tests, the 230-row COMPAT table and differential tests against
   priority-queue 2.7.0; code that depends on the order of equal priorities or on `Debug` output can notice the change.
 
 ## Compatibility
@@ -228,7 +228,7 @@ is level (slower for the double queue). The numbers are in [Benchmarks](#benchma
 **Can I use it in a commercial or closed-source project?** Yes: heapdex is licensed MIT OR Apache-2.0 at your option and brings no other package.
 
 **How do I migrate from priority-queue?** Change `priority-queue = "2.7"` to
-`priority-queue = { package = "heapdex", version = "=0.1.1" }` in Cargo.toml; no `use` line or call site has to change.
+`priority-queue = { package = "heapdex", version = "=0.2.0" }` in Cargo.toml; no `use` line or call site has to change.
 
 **Should I use std's `BinaryHeap` instead?** If you never change a priority or remove by item, yes: it is 1.4–12×
 faster because it keeps no index. heapdex is for when you need to find an element again.

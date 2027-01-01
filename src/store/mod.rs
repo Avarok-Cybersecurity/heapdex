@@ -122,13 +122,13 @@ impl<I, H> Store<I, H> {
 }
 
 impl<I: Hash + Eq, H: BuildHasher> Store<I, H> {
-    pub(crate) fn hash_of<Q: ?Sized + Hash>(&self, value: &Q) -> u64 {
+    pub(crate) fn hash_of<Q: ?Sized + Hash>(&self, value: &Q) -> u32 {
         let mut state = self.hasher.build_hasher();
         value.hash(&mut state);
         spread(state.finish())
     }
 
-    pub(crate) fn find<Q>(&self, hash: u64, probe: &Q) -> Option<usize>
+    pub(crate) fn find<Q>(&self, hash: u32, probe: &Q) -> Option<usize>
     where
         Q: ?Sized + Equivalent<I>,
     {
@@ -147,7 +147,7 @@ impl<I: Hash + Eq, H: BuildHasher> Store<I, H> {
     }
 
     /// Appends an item known to be absent, under its precomputed hash; returns its slot.
-    pub(crate) fn push_new(&mut self, hash: u64, item: I) -> usize {
+    pub(crate) fn push_new(&mut self, hash: u32, item: I) -> usize {
         let slot = self.items.len();
         self.reserve(1);
         self.filed.push(self.index.insert(hash, slot));

@@ -7,7 +7,7 @@
 > It is an independent implementation with no unsafe code.
 
 Crate: heapdex; crates.io https://crates.io/crates/heapdex
-Version: 0.1.1
+Version: 0.2.0
 License: MIT OR Apache-2.0
 Repository: https://github.com/Avarok-Cybersecurity/heapdex
 Website: https://heapdex.avarok.net
@@ -16,11 +16,11 @@ Rust: 1.65 or newer; no_std + alloc supported (default-features = false)
 
 ## Migrating from priority-queue
 
-Rename the dependency; no source change. heapdex brings no other package (after 0.1.1, which brings 4;
+Rename the dependency; no source change. heapdex brings no other package (0.1.1 brought 4;
 priority-queue 2.7.0 brings 3). Code that implements equivalent::Equivalent adds the feature "equivalent".
 
     [dependencies]
-    priority-queue = { package = "heapdex", version = "=0.1.1" }   # was priority-queue = "2.7"
+    priority-queue = { package = "heapdex", version = "=0.2.0" }   # was priority-queue = "2.7"
 
 Differences a caller can notice (docs/COMPAT.md): exact iterator size_hint; DoublePriorityQueue
 IterMut works from the back and reports its length; deserializing a repeated item keeps the last

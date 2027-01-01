@@ -13,8 +13,8 @@ const PASSED: u32 = 56;
 pub(super) struct Group(u64);
 
 /// The tag of an entry with this hash.
-pub(super) fn tag(hash: u64) -> u64 {
-    (hash >> 32) & 0x7f | 0x80
+pub(super) fn tag(hash: u32) -> u64 {
+    u64::from(hash) & 0x7f | 0x80
 }
 
 /// The lanes whose tags are marked in a mask, lowest first.

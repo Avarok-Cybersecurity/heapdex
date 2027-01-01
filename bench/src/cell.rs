@@ -16,12 +16,12 @@ type TargetDpq = priority_queue::DoublePriorityQueue<u64, u64>;
 
 /// (family, contender, crate version) for every contender measured.
 pub const CONTENDERS: &[(&str, &str, &str)] = &[
-    ("pq", "heapdex", "0.1.1"),
+    ("pq", "heapdex", "0.2.0"),
     ("pq", "heapdex-released", "0.1.1"),
     ("pq", "priority-queue", "2.7.0"),
     ("pq", "keyed_priority_queue", "0.4.2"),
     ("pq", "std", "rustc"),
-    ("dpq", "heapdex", "0.1.1"),
+    ("dpq", "heapdex", "0.2.0"),
     ("dpq", "heapdex-released", "0.1.1"),
     ("dpq", "priority-queue", "2.7.0"),
     ("dpq", "std", "rustc"),
