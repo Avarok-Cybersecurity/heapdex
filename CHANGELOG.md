@@ -6,6 +6,14 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.1] - 2027-01-01
+
+### Fixed
+
+- A project that uses heapdex alone now has only heapdex in its `Cargo.lock`. With 0.2.0 the file also listed serde and six
+  packages it needs. Nothing was ever built from them. The feature `std` no longer turns on `std` in serde; that matters
+  only if you use the feature `serde` and nothing else in your project turns it on.
+
 ## [0.2.0] - 2027-01-01
 
 ### Changed
@@ -58,7 +66,8 @@ All notable changes to this project are documented here. The format follows
   operation that needs it, so writes through references that outlive `iter_mut` are honoured.
 - See [docs/COMPAT.md](docs/COMPAT.md) for every row.
 
-[Unreleased]: https://github.com/Avarok-Cybersecurity/heapdex/compare/v0.2.0...HEAD
+[Unreleased]: https://github.com/Avarok-Cybersecurity/heapdex/compare/v0.2.1...HEAD
+[0.2.1]: https://github.com/Avarok-Cybersecurity/heapdex/compare/v0.2.0...v0.2.1
 [0.2.0]: https://github.com/Avarok-Cybersecurity/heapdex/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/Avarok-Cybersecurity/heapdex/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/Avarok-Cybersecurity/heapdex/releases/tag/v0.1.0

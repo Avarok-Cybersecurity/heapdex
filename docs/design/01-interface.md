@@ -18,7 +18,7 @@ the feature `equivalent` it is that trait, so a probe type written for the targe
 One line in `Cargo.toml`, no code change:
 
 ```toml
-priority-queue = { package = "heapdex", version = "=0.2.0" }
+priority-queue = { package = "heapdex", version = "=0.2.1" }
 ```
 
 Code that names the crate directly can write `use heapdex as priority_queue;` instead.
