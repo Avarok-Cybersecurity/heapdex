@@ -17,7 +17,7 @@ type written for the target works unchanged.
 One line in `Cargo.toml`, no code change:
 
 ```toml
-priority-queue = { package = "heapdex", version = "0.1" }
+priority-queue = { package = "heapdex", version = "=0.1.1" }
 ```
 
 Code that names the crate directly can write `use heapdex as priority_queue;` instead.

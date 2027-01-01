@@ -8,7 +8,7 @@ what heapdex offers, whether the two are the same, and the spec file or edge cas
 
 | Item | priority-queue 2.7.0 | heapdex | Status | Note |
 |---|---|---|---|---|
-| Package and library name | package `priority-queue`, library `priority_queue` | package `heapdex`, library `heapdex` | differs | rename it back in Cargo.toml: `priority-queue = { package = "heapdex", version = "0.1" }`, or `use heapdex as priority_queue;`. `00-overview.md` |
+| Package and library name | package `priority-queue`, library `priority_queue` | package `heapdex`, library `heapdex` | differs | rename it back in Cargo.toml: `priority-queue = { package = "heapdex", version = "=0.1.1" }`, or `use heapdex as priority_queue;`. `00-overview.md` |
 | Version | 2.7.0 | 0.1.x | differs | the 0.1 line is the one that tracks the 2.7.0 surface. `00-overview.md` |
 | Licence | `LGPL-3.0-or-later OR MPL-2.0` | `MIT OR Apache-2.0` | differs | heapdex is an independent implementation written from a behavioural spec. `00-overview.md` |
 | MSRV (`rust-version`) | 1.65.0 | 1.65 (to be confirmed by CI) | same | `with_hasher` as a `const fn` with a `BuildHasher` bound needs 1.61, so 1.65 is reachable. `00-overview.md`, `01-pq-construct-and-query.md` |

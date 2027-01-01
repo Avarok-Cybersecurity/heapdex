@@ -50,7 +50,7 @@ Pushing into a new queue is level with priority-queue for `PriorityQueue` and 0.
 
 ```toml
 [dependencies]
-heapdex = "0.1"
+heapdex = "=0.1.1"
 ```
 
 ```rust
@@ -80,10 +80,10 @@ One line in Cargo.toml; no source change:
 ```diff
  [dependencies]
 - priority-queue = "2.7"
-+ priority-queue = { package = "heapdex", version = "0.1" }
++ priority-queue = { package = "heapdex", version = "=0.1.1" }
 ```
 
-`use priority_queue::PriorityQueue;` keeps working. Every public item of priority-queue 2.7.0 maps to a row in
+The pin is exact, so no later version reaches you before you choose it. `use priority_queue::PriorityQueue;` keeps working. Every public item of priority-queue 2.7.0 maps to a row in
 [docs/COMPAT.md](docs/COMPAT.md); the differences a caller can notice:
 
 | | priority-queue 2.7.0 | heapdex |
@@ -173,6 +173,7 @@ Machine: Apple M3 Max, 16 cores, 64 GB, Darwin 27.2.0 arm64, rustc 1.100.1 (20dd
 | double-ended (min and max) | `DoublePriorityQueue` | `DoublePriorityQueue` | no | no |
 | `serde` | yes | yes | no | yes (in serde) |
 | `no_std` + `alloc` | yes | yes | not stated | yes (`alloc`) |
+| [dependencies](docs/DEPENDENCIES.md), all levels | 4 | 3 | 3 | 0 |
 | `unsafe` in the crate | none (`forbid`) | not stated | not stated | – |
 | licence | MIT OR Apache-2.0 | LGPL-3.0-or-later OR MPL-2.0 | MIT | MIT OR Apache-2.0 |
 
@@ -227,7 +228,7 @@ is level (slower for the double queue). The numbers are in [Benchmarks](#benchma
 and depends on no copyleft crate, so nothing in its dependency tree places obligations on your own code.
 
 **How do I migrate from priority-queue?** Change `priority-queue = "2.7"` to
-`priority-queue = { package = "heapdex", version = "0.1" }` in Cargo.toml; no `use` line or call site has to change.
+`priority-queue = { package = "heapdex", version = "=0.1.1" }` in Cargo.toml; no `use` line or call site has to change.
 
 **Should I use std's `BinaryHeap` instead?** If you never change a priority or remove by item, yes: it is 1.4–12×
 faster because it keeps no index. heapdex is for when you need to find an element again.
