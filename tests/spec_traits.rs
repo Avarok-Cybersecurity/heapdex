@@ -86,6 +86,14 @@ fn e106_e113_capacity_and_errors() {
     assert_eq!(wrapped.to_string(), text);
     assert!(std::error::Error::source(&wrapped).is_none());
     assert!(std::panic::catch_unwind(|| Pq::new().reserve(usize::MAX)).is_err());
+    // Items without a size leave the refusal to the table.
+    for more in [usize::MAX, usize::MAX / 2] {
+        let mut units: PriorityQueue<(), u8> = [((), 1)].into_iter().collect();
+        assert!(units.try_reserve(more).is_err());
+        let reserve = std::panic::AssertUnwindSafe(|| units.reserve(more));
+        assert!(std::panic::catch_unwind(reserve).is_err());
+        assert_eq!(units.pop(), Some(((), 1)));
+    }
 }
 
 #[test]

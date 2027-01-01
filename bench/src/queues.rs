@@ -42,6 +42,7 @@ macro_rules! keyed {
 }
 
 keyed!(heapdex::PriorityQueue<Key, Prio>, pop, |q, k, p| { black_box(q.change_priority(&k, p)); }, |q, k| q.remove(&k));
+keyed!(heapdex_released::PriorityQueue<Key, Prio>, pop, |q, k, p| { black_box(q.change_priority(&k, p)); }, |q, k| q.remove(&k));
 keyed!(priority_queue::PriorityQueue<Key, Prio>, pop, |q, k, p| { black_box(q.change_priority(&k, p)); }, |q, k| q.remove(&k));
 keyed!(
     keyed_priority_queue::KeyedPriorityQueue<Key, Prio>,
@@ -79,6 +80,8 @@ macro_rules! double {
 
 double!(Max, heapdex::DoublePriorityQueue<Key, Prio>, pop_max);
 double!(Min, heapdex::DoublePriorityQueue<Key, Prio>, pop_min);
+double!(Max, heapdex_released::DoublePriorityQueue<Key, Prio>, pop_max);
+double!(Min, heapdex_released::DoublePriorityQueue<Key, Prio>, pop_min);
 double!(Max, priority_queue::DoublePriorityQueue<Key, Prio>, pop_max);
 double!(Min, priority_queue::DoublePriorityQueue<Key, Prio>, pop_min);
 

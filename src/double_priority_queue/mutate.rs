@@ -1,8 +1,8 @@
 //! Methods of [`DoublePriorityQueue`] that need the priority order or the item index.
 
+use crate::Equivalent;
 use alloc::vec::Vec;
 use core::hash::{BuildHasher, Hash};
-use equivalent::Equivalent;
 
 use super::iterators::ExtractIf;
 use super::DoublePriorityQueue;

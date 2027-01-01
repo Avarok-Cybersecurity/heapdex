@@ -1,0 +1,39 @@
+name: Bench
+
+# Measures this tree against the last release and priority-queue in one binary on GitHub's
+# runners, when the code or the benchmark changes. The job summary holds the table and the log
+# the raw lines. Shared runners are noisy: read the ratios, not the times.
+
+on:
+  pull_request:
+    paths: ["src/**", "bench/src/**", "bench/Cargo.*", "bench/drive.mjs", ".github/workflows/bench.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  CARGO_TERM_COLOR: always
+
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  bench:
+    name: speed on ${{ matrix.os }}
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, macos-latest]
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 22
+      - run: rm -rf bench/results && node bench/drive.mjs --contender heapdex,heapdex-released,priority-queue
+      - run: node scripts/bench/compare.mjs bench/results/*.jsonl | tee -a "$GITHUB_STEP_SUMMARY"
+      - run: cat bench/results/*.jsonl

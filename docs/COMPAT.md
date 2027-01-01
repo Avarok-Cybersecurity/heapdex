@@ -26,16 +26,18 @@ priority-queue = { package = "heapdex", version = "=0.1.1" }
 ```
 
 or depend on `heapdex` directly and alias it once: `use heapdex as priority_queue;`. The
-paths, feature names (`std` default, `serde`, `benchmarks`) and the lookup trait
-(`equivalent::Equivalent`) are the same, so imports keep resolving.
+paths and feature names (`std` default, `serde`, `benchmarks`) are the same, so imports keep
+resolving. Code that implements or names `equivalent::Equivalent` also adds
+`features = ["equivalent"]` (difference 13).
 
 ## How compatibility is proved
 
 - **The target's own tests.** CI fetches `tests/priority_queue.rs` and
   `tests/double_priority_queue.rs` from the 2.7.0 tag, pinned by commit, and runs them
   unmodified against heapdex through a shim package whose library is named
-  `priority_queue` and re-exports heapdex at the target's paths. They run under the
-  target's four feature sets (none, `std`, `serde`, `std,serde`), in debug and release, and
+  `priority_queue` and re-exports heapdex at the target's paths. They run with the feature
+  `equivalent` and the real crate, and without it, where a package of that name re-exports
+  heapdex's trait; each time under the target's four feature sets (none, `std`, `serde`, `std,serde`), in debug and release, and
   under Miri; the no_std build is checked for `thumbv6m-none-eabi`. See
   `docs/spec/test-suite.md`.
 - **Differential property tests.** Random operation sequences run against heapdex and
@@ -60,6 +62,8 @@ paths, feature names (`std` default, `serde`, `benchmarks`) and the lookup trait
 | 10 | Heap structure | heap of indexes over an index map | 4-ary heap (PQ), min-max heap (DPQ); observable only through 4 and 5 | [behaviours](compat/behaviours.md) |
 | 11 | Package name, version, licence | `priority-queue` 2.7.0, LGPL-3.0-or-later OR MPL-2.0 | `heapdex` 0.1, MIT OR Apache-2.0 | [crate](compat/crate.md) |
 | 12 | `Drop` impls of `IterMut` and `ExtractIf` | rebuild the heap order when dropped | none: the order is rebuilt by the next operation on the queue that needs it (also after a leaked iterator or a caught panic); `peek`/`peek_min`/`peek_max` scan in O(n) until then | [iterators](compat/iterators.md) |
+| 13 | Lookup trait | `equivalent::Equivalent` from the crate `equivalent` | `heapdex::Equivalent`, the same shape; with the feature `equivalent` it is that crate's trait | [crate](compat/crate.md) |
+| 14 | `From<indexmap::TryReserveError>` | implemented | absent, so that indexmap is no dependency | [iterators](compat/iterators.md) |
 
 The MSRV is not a difference: the target declares 1.65, and heapdex aims for 1.65 (to be
 confirmed by CI).
@@ -78,4 +82,4 @@ confirmed by CI).
 
 ## Count
 
-229 rows in total: 193 same, 36 differs.
+229 rows in total: 190 same, 39 differs.

@@ -12,6 +12,8 @@ license = "MIT OR Apache-2.0"
 
 [dependencies]
 heapdex = { path = ".." }
+# The last release, measured in the same binary to show what a change does to the speed.
+heapdex_released = { package = "heapdex", version = "=0.1.1" }
 priority-queue = "=2.7.0"
 keyed_priority_queue = "=0.4.2"
 

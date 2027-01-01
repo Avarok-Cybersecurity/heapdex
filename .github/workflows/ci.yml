@@ -56,6 +56,7 @@ jobs:
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - run: cargo clippy --all-targets --all-features -- -D warnings
       - run: cargo clippy --no-default-features -- -D warnings
+      - run: bash scripts/check-no-dependencies.sh
 
   test:
     name: test ${{ matrix.os }}
@@ -69,6 +70,8 @@ jobs:
       - uses: dtolnay/rust-toolchain@39008827e6b4319a349e9a42dfc90579dd25f1ca # stable
       - uses: Swatinem/rust-cache@d1527c8f67ef9af357290475d4af4b0fab8f12e0 # v2.9.3
       - run: cargo test --all-features
+      # The same tests with heapdex's own lookup trait instead of the `equivalent` crate's.
+      - run: cargo test --features serde
       - run: cargo test --no-default-features --lib
       - run: cargo run --example quick_start
 
@@ -92,18 +95,9 @@ jobs:
           sed -i '/^\[dev-dependencies\]/,/^$/d' Cargo.toml
           if grep -q '^\[dev-dependencies\]' Cargo.toml; then exit 1; fi
           cargo +stable generate-lockfile
-          grep -A1 '^name = "indexmap"' Cargo.lock
+          grep -A1 '^name = "serde"' Cargo.lock
       - run: cargo +1.65 check --all-features
       - run: cargo +1.65 check --no-default-features
-      # The version Cargo.toml asks for is one it compiles with, not only the newest.
-      - name: The oldest hashbrown Cargo.toml allows
-        run: |
-          set -euo pipefail
-          oldest=$(sed -n 's/^hashbrown = { version = "\([0-9.]*\)".*/\1/p' Cargo.toml)
-          case "$oldest" in *.*.*) ;; *) oldest="$oldest.0" ;; esac
-          cargo +stable update -p "hashbrown@${oldest%.*}" --precise "$oldest"
-          cargo +stable check --all-features
-          cargo +stable check --no-default-features
 
   no-std:
     name: no_std (${{ matrix.target }})

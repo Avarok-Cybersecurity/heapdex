@@ -76,7 +76,6 @@ This is [`examples/quick_start.rs`](examples/quick_start.rs), which CI runs.
 ## Migrating from priority-queue
 
 One line in Cargo.toml; no source change:
-
 ```diff
  [dependencies]
 - priority-queue = "2.7"
@@ -93,6 +92,8 @@ The pin is exact, so no later version reaches you before you choose it. `use pri
 | deserializing a repeated item | panics | the last pair wins, as `FromIterator` |
 | a panic in your `Ord`/`Hash`/`Eq`/closure, caught | can leave the queue inconsistent (#86) | the queue stays consistent |
 | writes through `iter_mut` references kept past the iterator | not re-heapified (#83) | taken into account |
+| a type of yours that implements `equivalent::Equivalent` | works in lookups | needs the feature `equivalent`, or an `impl heapdex::Equivalent` (after 0.1.1) |
+| `From<indexmap::TryReserveError>` | yes | no (after 0.1.1) |
 | order among equal priorities, `Debug` entry order, exact `capacity()` | its own | a different arbitrary order; same guarantees |
 
 ## Benchmarks
@@ -173,7 +174,7 @@ Machine: Apple M3 Max, 16 cores, 64 GB, Darwin 27.2.0 arm64, rustc 1.100.1 (20dd
 | double-ended (min and max) | `DoublePriorityQueue` | `DoublePriorityQueue` | no | no |
 | `serde` | yes | yes | no | yes (in serde) |
 | `no_std` + `alloc` | yes | yes | not stated | yes (`alloc`) |
-| [dependencies](docs/DEPENDENCIES.md), all levels | 4 | 3 | 3 | 0 |
+| [dependencies](docs/DEPENDENCIES.md), all levels | 0 (0.1.1: 4) | 3 | 3 | 0 |
 | `unsafe` in the crate | none (`forbid`) | not stated | not stated | – |
 | licence | MIT OR Apache-2.0 | LGPL-3.0-or-later OR MPL-2.0 | MIT | MIT OR Apache-2.0 |
 
@@ -198,13 +199,13 @@ Machine: Apple M3 Max, 16 cores, 64 GB, Darwin 27.2.0 arm64, rustc 1.100.1 (20dd
 - Rust 1.65 or newer for the library, as priority-queue 2.7; the test suite needs a current stable.
 - `no_std` + `alloc` with `default-features = false` (then pass a hasher, as with priority-queue). Builds for
   `wasm32-unknown-unknown` and `thumbv7em-none-eabi` in CI.
-- Features: `std` (default), `serde`, `benchmarks` (accepted; no effect).
+- Features: `std` (default), `serde`, `equivalent`, `benchmarks` (accepted; no effect).
 - Item by item: [docs/COMPAT.md](docs/COMPAT.md).
 
 ## How it works
 
-- **Store**: items in insertion order (`Vec`), each with its hash and its hash-table bucket, and a `hashbrown`
-  table from hash to slot. Removing a slot moves the last item into it, repointing one bucket with no probe and no
+- **Store**: items in insertion order (`Vec`), each with its hash and its bucket in a hash table of
+  heapdex's own, from hash to slot. Removing a slot moves the last item into it, repointing one bucket with no probe and no
   call to your `Hash` or `Eq`.
 - **Heap**: a `Vec` of `(priority, slot)` nodes plus a `Vec` from slot to node index. `PriorityQueue` keeps a 4-ary
   max-heap (half the levels of a binary heap); `DoublePriorityQueue` keeps a min-max heap whose trickle-down compares
@@ -224,8 +225,7 @@ in debug and release and for every feature set. The differences are listed above
 3.02× on a push-pop mix at one million. Change-priority is 1.60–1.63× faster from 100,000 up, removal 1.08×, and push
 is level (slower for the double queue). The numbers are in [Benchmarks](#benchmarks).
 
-**Can I use it in a commercial or closed-source project?** Yes: heapdex is licensed MIT OR Apache-2.0 at your option
-and depends on no copyleft crate, so nothing in its dependency tree places obligations on your own code.
+**Can I use it in a commercial or closed-source project?** Yes: heapdex is licensed MIT OR Apache-2.0 at your option and brings no other package.
 
 **How do I migrate from priority-queue?** Change `priority-queue = "2.7"` to
 `priority-queue = { package = "heapdex", version = "=0.1.1" }` in Cargo.toml; no `use` line or call site has to change.

@@ -16,7 +16,8 @@ Rust: 1.65 or newer; no_std + alloc supported (default-features = false)
 
 ## Migrating from priority-queue
 
-Rename the dependency; no source change.
+Rename the dependency; no source change. heapdex brings no other package (after 0.1.1, which brings 4;
+priority-queue 2.7.0 brings 3). Code that implements equivalent::Equivalent adds the feature "equivalent".
 
     [dependencies]
     priority-queue = { package = "heapdex", version = "=0.1.1" }   # was priority-queue = "2.7"

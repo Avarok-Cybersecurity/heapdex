@@ -26,8 +26,8 @@ what heapdex offers, whether the two are the same, and the spec file or edge cas
 
 | Item | priority-queue 2.7.0 | heapdex | Status | Note |
 |---|---|---|---|---|
-| Lookup bound `Q: ?Sized + Equivalent<I> + Hash` | `equivalent::Equivalent` from crate `equivalent` 1.x, not re-exported | the same trait from the same crate, not re-exported | same | a probe type written for the target (including one going through `indexmap::Equivalent`) works unchanged. `00-overview.md`, `test-suite.md`, E98, E99 |
-| `indexmap` in the public API | only through `From<indexmap::TryReserveError> for TryReserveError` | the same single impl, so `indexmap` 2.x is a dependency | same | see [iterators and errors](iterators.md). `06-iterators-and-errors.md` |
+| Lookup bound `Q: ?Sized + Equivalent<I> + Hash` | `equivalent::Equivalent` from crate `equivalent` 1.x, not re-exported | `heapdex::Equivalent`, of the same shape; with the feature `equivalent` it is that crate's trait, re-exported | differs | a probe type written for the target (including one going through `indexmap::Equivalent`) works unchanged with the feature. Borrowed forms need neither. `00-overview.md`, `test-suite.md`, E98, E99 |
+| `indexmap` in the public API | only through `From<indexmap::TryReserveError> for TryReserveError` | none: `indexmap` is no dependency | differs | see [iterators and errors](iterators.md). `06-iterators-and-errors.md` |
 | `serde` | 1.x, optional, no default features, `alloc` | 1.x, optional, no default features, `alloc` | same | `00-overview.md` |
 
 ## Module paths

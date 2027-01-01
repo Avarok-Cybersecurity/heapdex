@@ -6,6 +6,20 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+### Changed
+
+- heapdex brings no other package (0.1.1: 4, priority-queue 2.7.0: 3). The hash table is its own: seven tags compared at
+  once in one word, a counter in place of tombstones, no `unsafe`.
+- Lookups by another type (`get`, `remove`, `change_priority`, ...) are bounded by `heapdex::Equivalent`, a trait of heapdex
+  with the shape of the one in the crate `equivalent`. Borrowed forms (`"text"` for a `String`) work as before. **If your code
+  implements or names `equivalent::Equivalent`, add the feature `equivalent`**, which makes the two the same trait:
+  `priority-queue = { package = "heapdex", version = "...", features = ["equivalent"] }`.
+
+### Removed
+
+- `impl From<indexmap::TryReserveError> for TryReserveError`. **If you convert such an error, wrap it in an error type of
+  your own.** heapdex never returned one that needed it.
+
 ### Documentation
 
 - Every shown install line pins the exact version, and [docs/DEPENDENCIES.md](docs/DEPENDENCIES.md) counts the
