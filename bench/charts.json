@@ -1,6 +1,12 @@
 {
   "name": "heapdex",
-  "inputs": ["bench/results/2026-12-23-apple-m3-max.jsonl"],
+  "inputs": ["bench/results/2027-01-01-github-linux-x64.jsonl"],
+  "machines": [
+    { "label": "Linux x86-64", "input": "bench/results/2027-01-01-github-linux-x64.jsonl" },
+    { "label": "Linux arm64", "input": "bench/results/2027-01-01-github-linux-arm64.jsonl" },
+    { "label": "macOS arm64", "input": "bench/results/2027-01-01-github-macos-arm64.jsonl" }
+  ],
+  "against": ["priority-queue", "heapdex-released"],
   "chartN": 1000000,
   "tableN": [1000, 100000, 1000000],
   "families": [
@@ -20,7 +26,8 @@
     }
   ],
   "contenders": [
-    { "id": "heapdex", "label": "heapdex 0.1.0" },
+    { "id": "heapdex", "label": "heapdex 0.2.0" },
+    { "id": "heapdex-released", "label": "heapdex 0.1.1" },
     { "id": "priority-queue", "label": "priority-queue 2.7.0" },
     { "id": "keyed_priority_queue", "label": "keyed_priority_queue 0.4.2" },
     { "id": "std", "label": "std BinaryHeap" }

@@ -6,6 +6,8 @@ All notable changes to this project are documented here. The format follows
 
 ## [Unreleased]
 
+## [0.2.0] - 2027-01-01
+
 ### Changed
 
 - heapdex brings no other package (0.1.1: 4, priority-queue 2.7.0: 3). The hash table is its own: seven tags compared at
@@ -13,7 +15,10 @@ All notable changes to this project are documented here. The format follows
 - Lookups by another type (`get`, `remove`, `change_priority`, ...) are bounded by `heapdex::Equivalent`, a trait of heapdex
   with the shape of the one in the crate `equivalent`. Borrowed forms (`"text"` for a `String`) work as before. **If your code
   implements or names `equivalent::Equivalent`, add the feature `equivalent`**, which makes the two the same trait:
-  `priority-queue = { package = "heapdex", version = "...", features = ["equivalent"] }`.
+  `priority-queue = { package = "heapdex", version = "=0.2.0", features = ["equivalent"] }`.
+- On average faster than 0.1.1 and 13–15% smaller in memory. In a few combinations of operation, size and machine it is
+  slower, down to 0.85×: [docs/design/03-speed.md](docs/design/03-speed.md#our-own-hash-table-against-hashbrown).
+- A queue holds at most 1,879,048,192 items. `reserve` beyond that reports the capacity overflow it always reported.
 
 ### Removed
 
@@ -53,6 +58,7 @@ All notable changes to this project are documented here. The format follows
   operation that needs it, so writes through references that outlive `iter_mut` are honoured.
 - See [docs/COMPAT.md](docs/COMPAT.md) for every row.
 
-[Unreleased]: https://github.com/Avarok-Cybersecurity/heapdex/compare/v0.1.1...HEAD
+[Unreleased]: https://github.com/Avarok-Cybersecurity/heapdex/compare/v0.2.0...HEAD
+[0.2.0]: https://github.com/Avarok-Cybersecurity/heapdex/compare/v0.1.1...v0.2.0
 [0.1.1]: https://github.com/Avarok-Cybersecurity/heapdex/compare/v0.1.0...v0.1.1
 [0.1.0]: https://github.com/Avarok-Cybersecurity/heapdex/releases/tag/v0.1.0

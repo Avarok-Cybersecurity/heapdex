@@ -46,20 +46,40 @@ took the double queue's `pop_all` at n = 1,000 from about 69 to about 42 ns per 
 
 ## Our own hash table against hashbrown
 
-0.1.1 used hashbrown, with its `unsafe` and its SIMD; the table in `src/index/` has neither. The Bench workflow ran both in
-one binary on GitHub's runners ([run 53077071213](https://github.com/Avarok-Cybersecurity/heapdex/actions/runs/53077071213)),
-36 cells of queue, workload and size. Above 1×, this table is faster:
+0.1.1 used hashbrown, with its `unsafe` and its SIMD; the table in `src/index/` has neither. Each cell below runs both
+releases in turn in one process, at 19 sizes from 1,000 to 1,000,000 around the points where a table doubles, for the twelve
+combinations of queue and workload, in 5 processes ([run 53086738189](https://github.com/Avarok-Cybersecurity/heapdex/actions/runs/53086738189),
+`node bench/sweep.mjs`). Above 1×, this table is faster. The control is 0.1.1 against itself: its spread is the noise.
 
-| Runner | Geometric mean | Lowest cell | Highest cell |
-|---|---:|---|---|
-| Linux x86-64, AMD EPYC 9V74 | 1.01× | 0.85×, `push` at 100k | 1.15×, `push_pop_mix` at 100k |
-| Linux arm64 | 1.02× | 0.85×, `change_priority` at 100k | 1.30×, `push` at 1M |
-| macOS arm64 | 1.06× | 0.81×, `push` at 100k | 1.38×, `push` at 1M |
+| Runner | Geometric mean | Lowest cell | Cells below 0.95× | Control: spread, cells below 0.95× |
+|---|---:|---|---:|---|
+| Linux x86-64, Intel Xeon 8573C | 1.16× | 0.88×, `PriorityQueue` `change_priority` at 1,000 | 1 of 228 | 0.97–1.03×, 0 |
+| Linux arm64 | 1.07× | 0.89×, `DoublePriorityQueue` `push_pop_mix` at 58,000 | 9 of 228 | 0.99–1.01×, 0 |
+| macOS arm64, Apple M1 | 1.15× | 0.94×, `DoublePriorityQueue` `push` at 1,000,000 | 2 of 228 | 0.89–1.15×, 21 |
 
-The low cells are at 100,000 because this table doubles at 98,304 entries and hashbrown at 114,688: just after doubling, a
-push has paid for a copy the other has not, and a lookup reads a larger table. At 90,000 and 120,000 entries, `push` and
-`change_priority` were 1.03–1.28× on an Apple M3 Max (median of 3, loaded machine). Filling the groups further moved the
-step past 100,000 but made `push_pop_mix` there 0.78×, so it was dropped.
+On the arm64 runner the nine low cells are one pattern: pushing and popping in turn with 58,000 to 85,000 elements (0.89–0.95×),
+just after both tables have doubled; after the next doubling, at 116,000 to 130,000, they are at 0.95–0.98×. Nearer to full, at
+98,000 to 112,000, they are at 1.00–1.06×. On the M1 the
+two low cells are within the noise. On x86-64 the
+one low cell is real too: about 2 ns more per call at 1,000 elements, and level from 50,000 up.
+
+The goal was no cell below 0.95×. It is met on average and not in these ten cells. [The other measurement](05-bench.md#every-cell-on-every-machine),
+with each release in its own processes, is noisier and has its lowest cell at 0.85× (the same `change_priority` at 1,000, on an
+AMD EPYC 9V45), and 0.88–0.95× for some operations at 1,000,000. Raw data: `bench/results/2027-01-01-sweep-github-*.jsonl`.
+
+An earlier state of this table doubled at 98,304 entries where hashbrown doubles at 114,688. Just below that size, at 100,000
+entries, `push` and `change_priority` were at 0.78–0.85×: a push had paid for a copy the other had not, and a lookup read a
+larger table. Three changes removed that: the table now doubles at the same sizes (7 × 2^k); a lookup fetches tags and slots
+together instead of one after the other; and what each slot stores about its hash went from 16 to 8 bytes.
+
+What was tried and left out:
+
+- **Five entries per group instead of four.** A smaller table, but more lookups that go on to a second group.
+- **Tags and slots of a group in one cache line.** Finding was faster, `pop_all` was 0.82–0.91×.
+- **Filling the groups further without moving the doubling point.** `push_pop_mix` at 100,000 was 0.78×.
+
+Memory, counted with an allocator that records every call (`u64` items and priorities, 10 to 1,000,000 elements): 0.85–0.87× of
+0.1.1 per element, and 0.81–0.88× at the peak while growing.
 
 ## Prediction
 
@@ -67,6 +87,9 @@ pop-all and push/pop mix at 100k–1M: 2–4× priority-queue 2.7.0. `change_pri
 `remove`: 1.3–2× (the hash probe is shared work). `push` into an empty queue: near parity
 (dominated by the hash insert, which both pay with the same default SipHash `RandomState`).
 `DoublePriorityQueue` (min-max heap, binary): 1.5–2.5× on pops.
+
+Measured ([Benchmarks](05-bench.md)), that mostly held for the pops on the arm64 and M1 runners (1.44–3.70×), not on x86-64, where
+they are 1.07–1.84×. `push` came out faster than predicted.
 
 ## What is not attempted
 

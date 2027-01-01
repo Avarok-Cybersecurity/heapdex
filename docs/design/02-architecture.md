@@ -64,15 +64,21 @@ broken (wrong order), never 1–3 (memory and bookkeeping). No `unsafe` anywhere
 
 Buckets come in groups of seven. A group's tags are one `u64`: a byte per bucket (0 when free, else
 the top bit and seven bits of the hash) and, in the eighth, the number of entries that belong to the
-group but found it full and went on. The slots are a separate `Vec<usize>`. The top bits of the mixed
-hash name the home group; a lookup compares seven tags at once with integer arithmetic, and goes on
+group but found it full and went on. The slots are a separate `Vec<[u32; 8]>`, one array per group. A
+lookup copies the array while it reads the tags, so the two come from memory at once, not one after the
+other. The mixed hash, as a fraction of 2^32, times the number of groups is the home group, so that number
+need not be a power of two; a lookup compares seven tags at once with integer arithmetic, and goes on
 to the next group only if the counter is not 0. Removing an entry frees its byte and counts down the
 groups it had passed, so there are no tombstones and no rehash under a steady load. A counter that
 reached 255 stays there, which costs a longer lookup, never a wrong one.
 
 Hashes are mixed (`spread`) because many hashers pass an integer through: the table takes the group
-from the top bits, which such hashers leave at 0. At most six of seven buckets are used. Every access
-is a checked index; there is no `unsafe`.
+from the top bits, which such hashers leave at 0. Every access is a checked index; there is no `unsafe`.
+
+A table holds 7 × 2^k entries, four per group, and doubles when it is full. Four of seven buckets leave few
+groups full, so nearly every lookup ends in its home group. Those are also the sizes at which hashbrown
+doubles. Each slot keeps 32 bits of its hash and a 32-bit bucket, 8 bytes in all: a queue holds at most
+1,879,048,192 items, and asking for more is the capacity overflow that `reserve` reports.
 
 ## Heap disciplines
 
