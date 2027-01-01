@@ -39,13 +39,14 @@ numbers were counted is in [Dependencies](DEPENDENCIES.md).
 
 ## Is it as fast as 0.1.1?
 
-On average, yes; not everywhere. Measured in turn in one process at 19 sizes from 1,000 to 1,000,000 elements, on GitHub's
-runners, 0.2.0 was 1.16× as fast as 0.1.1 on x86-64 (Intel Xeon 8573C), 1.07× on arm64 and 1.15× on an Apple M1 (geometric
+On average, yes; not everywhere. Measured in turn in one process at 19 sizes from 1,000 to 1,000,000 elements, in two runs on
+GitHub's runners, 0.2.0 was 1.10 and 1.16× as fast as 0.1.1 on x86-64, 1.07× on arm64 and 1.15× on an Apple M1 (geometric
 means of 228 combinations of queue, operation and size).
 
-It is slower in a few: changing a priority in a queue of 1,000 elements was at 0.88× on that Intel machine and 0.85× on an AMD
-EPYC 9V45, and pushing and popping in turn with 58,000 to 85,000 elements was at 0.89–0.95× on arm64. If your program spends its
-time exactly there, measure before you update. Memory per element is 13 to 15% lower.
+It is slower in a few, down to 0.83×. Two were slower in both runs: changing a priority in a queue of 1,000 elements on x86-64
+(0.84 and 0.88×), and pushing and popping in turn with 58,000 to 70,000 elements on arm64 (0.88–0.93×). In one of the runs the
+same mix was at 0.87–0.91× on arm64 from 500,000 elements up. If your program spends its time there, measure before you
+update. Memory per element is 13 to 15% lower.
 [Speed](design/03-speed.md#our-own-hash-table-against-hashbrown) has the table and what was tried.
 
 ## And against priority-queue?

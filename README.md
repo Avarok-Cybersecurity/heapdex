@@ -186,7 +186,7 @@ Machine: AMD EPYC 9V45 96-Core Processor, 4 cores, 16 GB, Linux 7.0.0-1024-azure
   mix 0.85× at 1,000,000 (slower); change-priority is up to 1.48× and push 1.26–1.66× faster.
 - **Removal by item is close** for `DoublePriorityQueue`: 0.99–1.07×.
 - **0.2.0 is not faster than 0.1.1 everywhere.** Its own hash table is faster on average, and slower in a few
-  combinations of operation, size and machine: [down to 0.85×](docs/design/03-speed.md#our-own-hash-table-against-hashbrown).
+  combinations of operation, size and machine: [down to 0.83×](docs/design/03-speed.md#our-own-hash-table-against-hashbrown).
 - **Shared machines, one item type.** The numbers come from virtual machines on GitHub with `u64` items and priorities.
   Larger items, a different hasher or another CPU will move them: the three machines differ by more than 2× on pop.
 - **Compatibility** rests on priority-queue's own 99 tests, the 230-row COMPAT table and differential tests against

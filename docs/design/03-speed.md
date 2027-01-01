@@ -48,24 +48,28 @@ took the double queue's `pop_all` at n = 1,000 from about 69 to about 42 ns per 
 
 0.1.1 used hashbrown, with its `unsafe` and its SIMD; the table in `src/index/` has neither. Each cell below runs both
 releases in turn in one process, at 19 sizes from 1,000 to 1,000,000 around the points where a table doubles, for the twelve
-combinations of queue and workload, in 5 processes ([run 53086738189](https://github.com/Avarok-Cybersecurity/heapdex/actions/runs/53086738189),
-`node bench/sweep.mjs`). Above 1×, this table is faster. The control is 0.1.1 against itself: its spread is the noise.
+combinations of queue and workload, in 5 processes (`node bench/sweep.mjs`), in two runs on different machines:
+[first](https://github.com/Avarok-Cybersecurity/heapdex/actions/runs/53086738189) and
+[second](https://github.com/Avarok-Cybersecurity/heapdex/actions/runs/53091384450). Above 1×, this table is faster. The control is 0.1.1 against itself: its spread is the noise.
 
 | Runner | Geometric mean | Lowest cell | Cells below 0.95× | Control: spread, cells below 0.95× |
 |---|---:|---|---:|---|
-| Linux x86-64, Intel Xeon 8573C | 1.16× | 0.88×, `PriorityQueue` `change_priority` at 1,000 | 1 of 228 | 0.97–1.03×, 0 |
-| Linux arm64 | 1.07× | 0.89×, `DoublePriorityQueue` `push_pop_mix` at 58,000 | 9 of 228 | 0.99–1.01×, 0 |
-| macOS arm64, Apple M1 | 1.15× | 0.94×, `DoublePriorityQueue` `push` at 1,000,000 | 2 of 228 | 0.89–1.15×, 21 |
+| First: Linux x86-64, Intel Xeon 8573C | 1.16× | 0.88×, `PriorityQueue` `change_priority` at 1,000 | 1 of 228 | 0.97–1.03×, 0 |
+| First: Linux arm64 | 1.07× | 0.89×, `DoublePriorityQueue` `push_pop_mix` at 58,000 | 9 of 228 | 0.99–1.01×, 0 |
+| First: macOS arm64, Apple M1 | 1.15× | 0.94×, `DoublePriorityQueue` `push` at 1,000,000 | 2 of 228 | 0.89–1.15×, 21 |
+| Second: Linux x86-64, AMD EPYC 9V45 | 1.10× | 0.83×, `PriorityQueue` `push_pop_mix` at 130,000 | 9 of 228 | 0.93–1.07×, 3 |
+| Second: Linux arm64 | 1.07× | 0.87×, `PriorityQueue` `push_pop_mix` at 1,000,000 | 13 of 228 | 0.96–1.04×, 0 |
+| Second: macOS arm64, Apple M1 | 1.15× | 0.83×, `PriorityQueue` `change_priority` at 225,000 | 7 of 228 | 0.91–1.13×, 15 |
 
-On the arm64 runner the nine low cells are one pattern: pushing and popping in turn with 58,000 to 85,000 elements (0.89–0.95×),
-just after both tables have doubled; after the next doubling, at 116,000 to 130,000, they are at 0.95–0.98×. Nearer to full, at
-98,000 to 112,000, they are at 1.00–1.06×. On the M1 the
-two low cells are within the noise. On x86-64 the
-one low cell is real too: about 2 ns more per call at 1,000 elements, and level from 50,000 up.
+The goal was no cell below 0.95×. It is met on average and not in every cell. Two patterns are in both runs:
 
-The goal was no cell below 0.95×. It is met on average and not in these ten cells. [The other measurement](05-bench.md#every-cell-on-every-machine),
-with each release in its own processes, is noisier and has its lowest cell at 0.85× (the same `change_priority` at 1,000, on an
-AMD EPYC 9V45), and 0.88–0.95× for some operations at 1,000,000. Raw data: `bench/results/2027-01-01-sweep-github-*.jsonl`.
+- `PriorityQueue::change_priority` at 1,000 elements on x86-64: 0.88× and 0.84×, 2 to 3 ns more per call.
+- Pushing and popping in turn on arm64 with 58,000 to 70,000 elements, just after both tables have doubled: 0.88–0.93×.
+
+The rest changed between runs. Pushing and popping in turn at 500,000 and 1,000,000 on arm64 was at 0.97–1.04× in the first and
+0.87–0.91× in the second, with a quiet control both times, so it depends on something the control does not show, such as where
+memory was placed. [The other measurement](05-bench.md#every-cell-on-every-machine), each release in its own processes, has its
+lowest cell at 0.85×. Raw data: `bench/results/2027-01-01-sweep*-github-*.jsonl`.
 
 An earlier state of this table doubled at 98,304 entries where hashbrown doubles at 114,688. Just below that size, at 100,000
 entries, `push` and `change_priority` were at 0.78–0.85×: a push had paid for a copy the other had not, and a lookup read a

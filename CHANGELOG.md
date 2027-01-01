@@ -17,7 +17,7 @@ All notable changes to this project are documented here. The format follows
   implements or names `equivalent::Equivalent`, add the feature `equivalent`**, which makes the two the same trait:
   `priority-queue = { package = "heapdex", version = "=0.2.0", features = ["equivalent"] }`.
 - On average faster than 0.1.1 and 13–15% smaller in memory. In a few combinations of operation, size and machine it is
-  slower, down to 0.85×: [docs/design/03-speed.md](docs/design/03-speed.md#our-own-hash-table-against-hashbrown).
+  slower, down to 0.83×: [docs/design/03-speed.md](docs/design/03-speed.md#our-own-hash-table-against-hashbrown).
 - A queue holds at most 1,879,048,192 items. `reserve` beyond that reports the capacity overflow it always reported.
 
 ### Removed
