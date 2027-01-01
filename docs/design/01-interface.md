@@ -9,15 +9,16 @@ trait impls and 2 serde impls of each type, the nine iterator types with their t
 `TryReserveError`, the module paths, the default hasher (`std::hash::RandomState` with the
 `std` feature, none without it) and the feature names `std`, `serde` and `benchmarks`.
 
-Lookups use the same `equivalent::Equivalent` trait from the `equivalent` crate, so a probe
-type written for the target works unchanged.
+Lookups use `heapdex::Equivalent`, which has the shape of the trait in the `equivalent` crate. With
+the feature `equivalent` it is that trait, so a probe type written for the target works unchanged.
+`From<indexmap::TryReserveError>` is the one item left out: it would bring indexmap along.
 
 ## Migration
 
 One line in `Cargo.toml`, no code change:
 
 ```toml
-priority-queue = { package = "heapdex", version = "0.1" }
+priority-queue = { package = "heapdex", version = "=0.2.0" }
 ```
 
 Code that names the crate directly can write `use heapdex as priority_queue;` instead.

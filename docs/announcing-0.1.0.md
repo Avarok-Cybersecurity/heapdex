@@ -41,7 +41,7 @@ Change one line in Cargo.toml. No `use` line or call site has to change:
 ```diff
  [dependencies]
 - priority-queue = "2.7"
-+ priority-queue = { package = "heapdex", version = "0.1" }
++ priority-queue = { package = "heapdex", version = "=0.1.0" }
 ```
 
 `use priority_queue::PriorityQueue;` keeps working. Every public item of priority-queue 2.7.0 maps

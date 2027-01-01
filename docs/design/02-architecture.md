@@ -6,8 +6,8 @@ Both queues are the same indexed store with a different ordering discipline:
 
 ```
 Store<I, H>             items: Vec<I>       insertion ("slot") order, swap-remove
-                        meta: Vec<Meta>     the item's hash and its table bucket index
-                        table: HashTable<usize>   hash -> slot (hashbrown, no hashing on resize)
+                        filed: Vec<Filed>   the item's hash and its table bucket
+                        index: Index        hash -> slot (below; no hashing on resize)
                         hasher: H
 Heap<P, D>              nodes: Vec<Node<P>> Node { priority: P, slot: usize }, in heap order
                         pos: Vec<usize>     slot -> index of its node in `nodes`
@@ -21,11 +21,10 @@ one or two cache lines. The item is touched only when it is looked up, returned 
 
 ## Invariants
 
-1. `items`, `meta` and `pos` have the same length `n`; `nodes` has length `n`.
+1. `items`, `filed` and `pos` have the same length `n`; `nodes` has length `n`.
 2. `pos` and the `slot` fields are inverse permutations: `nodes[pos[s]].slot == s`.
-3. `table` holds exactly the slots `0..n`, slot `s` in bucket `meta[s].bucket` under
-   `meta[s].hash`, and `meta[s].hash` is the
-   hash of `items[s]` under `hasher`.
+3. `index` holds exactly the slots `0..n`, slot `s` in bucket `filed[s].bucket` under
+   `filed[s].hash`, which is the hash of `items[s]` under `hasher`, mixed.
 4. `nodes` satisfies the discipline's order (max-heap or min-max heap) whenever the
    `unordered` marker is clear. `iter_mut`, `extract_if`, `retain`, bulk inserts and every
    sift set it before user code can run and clear it when the order holds again. While it is
@@ -42,13 +41,13 @@ broken (wrong order), never 1–3 (memory and bookkeeping). No `unsafe` anywhere
 ## Operations
 
 - **push**: hash once; probe the table. Present: replace the priority in its node and
-  re-sift that node. Absent: append to `items`/`meta`, insert into the table, append a
+  re-sift that node. Absent: append to `items`/`filed`, insert into the table, append a
   node, sift up.
 - **pop / pop_min / pop_max**: take the node at the end, move it to the root (or to the
-  max position), sift; then swap-remove the slot from `items`/`meta`/`pos` and repoint the
+  max position), sift; then swap-remove the slot from `items`/`filed`/`pos` and repoint the
   one table entry and the one node of the element that moved into the freed slot. Each
-  slot records its bucket index, so neither table update probes the table or calls the
-  user's `Hash`/`Eq`; bucket indices are re-read after any resize or in-place rehash.
+  slot records its bucket, so neither table update probes the table or calls the user's
+  `Hash`/`Eq`; an entry moves only when the table is resized, which records every bucket anew.
 - **change_priority / remove**: one hash and one probe, then the same node fix-up.
 - **iter_mut / retain / extract_if**: first permute `nodes` so that `nodes[s].slot == s`
   (an O(n) cycle walk). Items and priorities are then two slices in the same order and can be
@@ -60,6 +59,26 @@ broken (wrong order), never 1–3 (memory and bookkeeping). No `unsafe` anywhere
   swaps that repoint the table through the recorded bucket indices.
 - **into_iter / drain / serialize**: the same alignment, then two vector iterators zipped,
   which gives double-ended, exact-size iterators in slot order.
+
+## The hash table
+
+Buckets come in groups of seven. A group's tags are one `u64`: a byte per bucket (0 when free, else
+the top bit and seven bits of the hash) and, in the eighth, the number of entries that belong to the
+group but found it full and went on. The slots are a separate `Vec<[u32; 8]>`, one array per group. A
+lookup copies the array while it reads the tags, so the two come from memory at once, not one after the
+other. The mixed hash, as a fraction of 2^32, times the number of groups is the home group, so that number
+need not be a power of two; a lookup compares seven tags at once with integer arithmetic, and goes on
+to the next group only if the counter is not 0. Removing an entry frees its byte and counts down the
+groups it had passed, so there are no tombstones and no rehash under a steady load. A counter that
+reached 255 stays there, which costs a longer lookup, never a wrong one.
+
+Hashes are mixed (`spread`) because many hashers pass an integer through: the table takes the group
+from the top bits, which such hashers leave at 0. Every access is a checked index; there is no `unsafe`.
+
+A table holds 7 × 2^k entries, four per group, and doubles when it is full. Four of seven buckets leave few
+groups full, so nearly every lookup ends in its home group. Those are also the sizes at which hashbrown
+doubles. Each slot keeps 32 bits of its hash and a 32-bit bucket, 8 bytes in all: a queue holds at most
+1,879,048,192 items, and asking for more is the capacity overflow that `reserve` reports.
 
 ## Heap disciplines
 
@@ -77,7 +96,7 @@ node moved into `i`) and every priority change.
 
 ## Module map
 
-`src/store/` (items, hashes, bucket indices, table), `src/heap/{mod,max4,minmax}.rs`
+`src/store/` (items, hashes, buckets), `src/index/` (the hash table), `src/heap/{mod,max4,minmax}.rs`
 (nodes, positions, disciplines), `src/indexed/` (the queue core: keyed, bulk, parts),
 `src/priority_queue/` and
 `src/double_priority_queue/` (the public types: thin delegation with the target's exact

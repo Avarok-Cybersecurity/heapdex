@@ -1,7 +1,7 @@
 //! Operations that find an element by item: push, change, lookup and remove.
 
+use crate::Equivalent;
 use core::hash::{BuildHasher, Hash};
-use equivalent::Equivalent;
 
 use super::Core;
 use crate::heap::Discipline;

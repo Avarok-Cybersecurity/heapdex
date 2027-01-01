@@ -74,4 +74,4 @@ hint that is still correct.
 | `Display` | the wrapped error's text, e.g. `memory allocation failed because the computed capacity exceeded the collection's maximum` | the same text | same | E109, E110, E113 |
 | `std::error::Error` | only with `std`; `source()` returns `None` | identical | same | E113, E139 |
 | `From<alloc::collections::TryReserveError>` | implemented, also without `std` | implemented | same | E113, E140 |
-| `From<indexmap::TryReserveError>` | implemented (indexmap 2.x) | implemented (indexmap 2.x) | same | keeping it keeps indexmap a public dependency. `06-iterators-and-errors.md` |
+| `From<indexmap::TryReserveError>` | implemented (indexmap 2.x) | absent | differs | it would make indexmap a public dependency. `06-iterators-and-errors.md` |

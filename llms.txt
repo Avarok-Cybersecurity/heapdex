@@ -7,7 +7,7 @@
 > It is an independent implementation with no unsafe code.
 
 Crate: heapdex; crates.io https://crates.io/crates/heapdex
-Version: 0.1.1
+Version: 0.2.0
 License: MIT OR Apache-2.0
 Repository: https://github.com/Avarok-Cybersecurity/heapdex
 Website: https://heapdex.avarok.net
@@ -16,10 +16,11 @@ Rust: 1.65 or newer; no_std + alloc supported (default-features = false)
 
 ## Migrating from priority-queue
 
-Rename the dependency; no source change.
+Rename the dependency; no source change. heapdex brings no other package (0.1.1 brought 4;
+priority-queue 2.7.0 brings 3). Code that implements equivalent::Equivalent adds the feature "equivalent".
 
     [dependencies]
-    priority-queue = { package = "heapdex", version = "0.1" }   # was priority-queue = "2.7"
+    priority-queue = { package = "heapdex", version = "=0.2.0" }   # was priority-queue = "2.7"
 
 Differences a caller can notice (docs/COMPAT.md): exact iterator size_hint; DoublePriorityQueue
 IterMut works from the back and reports its length; deserializing a repeated item keeps the last
@@ -27,13 +28,13 @@ pair instead of panicking; the queue stays consistent after a caught panic in us
 through iter_mut references kept past the iterator are honoured; order among equal priorities,
 Debug entry order and exact capacity() differ.
 
-## Speed (Apple M3 Max, u64 items and priorities, median of 5 processes)
+## Speed (GitHub runner, AMD EPYC 9V45, u64 items and priorities, median of 5 processes)
 
-- PriorityQueue pop at n = 1,000,000: 3.38x faster than priority-queue 2.7.0 (141 ns vs 477 ns); 2.07x at 100,000; 1.35x at 1,000.
-- PriorityQueue push-then-pop mix at 1,000,000: 3.02x; change_priority 1.60x; remove by item 1.08x; push 1.00x (level).
-- DoublePriorityQueue at 1,000,000: pop_max 2.40x, pop_min 2.25x, change_priority 1.14x, remove 1.32x; push 0.94x (slower).
-- Against keyed_priority_queue 0.4.2: pop 0.91x to 1.06x, change_priority 1.33x to 1.36x from 100,000 up, remove 0.87x at 1,000,000.
-- Raw data: bench/results/2026-12-23-apple-m3-max.jsonl
+- PriorityQueue pop at n = 1,000,000: 1.56x faster than priority-queue 2.7.0 (197 ns vs 307 ns); 1.40x at 100,000; 0.99x (level) at 1,000. On arm64 and Apple M1 runners 2.16x and 3.70x at 1,000,000.
+- PriorityQueue at 1,000,000: push-then-pop mix 1.46x, change_priority 1.60x, remove by item 1.18x, push 1.57x. At 1,000 the mix is slower: 0.85x.
+- DoublePriorityQueue at 1,000,000: pop_max 1.68x, pop_min 1.84x, change_priority 1.21x, remove 1.06x, push 1.32x. At 1,000: push 0.97x, mixes 0.90x to 0.94x (slower).
+- Against keyed_priority_queue 0.4.2: pop 0.93x to 1.05x, push-pop mix 0.85x at 1,000,000 (slower), change_priority 1.01x to 1.48x, push 1.26x to 1.66x.
+- Raw data: bench/results/2027-01-01-github-linux-x64.jsonl (also linux-arm64, macos-arm64)
 
 ## Docs
 

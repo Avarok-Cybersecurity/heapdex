@@ -1,7 +1,8 @@
 #!/usr/bin/env node
 // Renders the benchmark charts (assets/bench-<family>[-dark].svg) and the README section between
 // the bench markers from bench/results/*.jsonl, as listed in bench/charts.json. Every number in
-// the README's benchmark section comes from here.
+// the README's benchmark section comes from here, and so does the table of every machine in
+// docs/design/05-bench.md.
 // Usage: node scripts/bench-charts.mjs --write | --check   (--check fails on any stale output)
 import { readFileSync, writeFileSync, existsSync } from 'node:fs';
 import { join, dirname } from 'node:path';
@@ -79,12 +80,26 @@ const generated = [
   ...sections.flatMap((s) => [s, '']),
   END,
 ].join('\n');
-const readmePath = join(root, 'README.md');
-const readme = readFileSync(readmePath, 'utf8');
-const a = readme.indexOf(START.slice(0, 16));
-const b = readme.indexOf(END);
-if (a < 0 || b < 0) throw new Error('README.md has no bench markers');
-outputs.set('README.md', readme.slice(0, a) + generated + readme.slice(b + END.length));
+// Every cell as a ratio on every machine measured: against the original and against our last release.
+const machines = config.machines.map((m) => ({ ...m, ...loadRecords([join(root, m.input)]) }));
+const ratio = (m, fam, id, w, n) => fmtRatio(cell(m.records, fam.id, config.name, w, n), cell(m.records, fam.id, id, w, n));
+const everywhere = [
+  START,
+  ...machines.map((m) => `- ${m.label}: ${m.machine}. Raw data: [\`${m.input}\`](../../${m.input}).`),
+  '',
+  `| queue, workload | n | ${config.against.flatMap((id) => machines.map((m) => `${label(id)}, ${m.label}`)).join(' | ')} |`,
+  `|---|---:|${config.against.flatMap(() => machines.map(() => '---:')).join('|')}|`,
+  ...config.families.flatMap((fam) => fam.workloads.flatMap((w) => config.tableN.map((n) =>
+    `| ${fam.title} ${w} | ${count(n)} | ${config.against.flatMap((id) => machines.map((m) => ratio(m, fam, id, w, n))).join(' | ')} |`))),
+  END,
+].join('\n');
+for (const [rel, text] of [['README.md', generated], ['docs/design/05-bench.md', everywhere]]) {
+  const doc = readFileSync(join(root, rel), 'utf8');
+  const a = doc.indexOf(START.slice(0, 16));
+  const b = doc.indexOf(END);
+  if (a < 0 || b < 0) throw new Error(`${rel} has no bench markers`);
+  outputs.set(rel, doc.slice(0, a) + text + doc.slice(b + END.length));
+}
 
 let stale = 0;
 for (const [rel, text] of outputs) {
@@ -95,4 +110,4 @@ for (const [rel, text] of outputs) {
   else { console.error(`stale: ${rel}`); stale += 1; }
 }
 if (stale > 0) process.exit(1);
-console.log(mode === '--write' ? 'charts and README section written' : 'charts and README section are current');
+console.log(mode === '--write' ? 'charts and tables written' : 'charts and tables are current');

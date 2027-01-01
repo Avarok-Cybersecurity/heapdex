@@ -1,6 +1,6 @@
 [package]
 name = "heapdex"
-version = "0.1.1"
+version = "0.2.0"
 edition = "2021"
 rust-version = "1.65"
 description = "Indexed priority queues for Rust: change priority and remove by item. A drop-in replacement for the priority-queue crate 2.7, built on a flat 4-ary heap with a dense position index."
@@ -16,20 +16,20 @@ include = ["src/**/*.rs", "Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APA
 
 [features]
 default = ["std"]
-std = ["indexmap/std", "serde?/std"]
+std = ["serde?/std"]
+# Makes `heapdex::Equivalent` the trait of the `equivalent` crate, as in priority-queue.
+equivalent = ["dep:equivalent"]
 benchmarks = []
 
 [dependencies]
-equivalent = "1.0.1"
-hashbrown = { version = "0.16.1", default-features = false }
-indexmap = { version = "2.2", default-features = false }
+equivalent = { version = "1.0.1", optional = true }
 serde = { version = "1", optional = true, default-features = false, features = ["alloc"] }
 
 [dev-dependencies]
-proptest = "1"
+proptest = "=1.12.0"
 serde = { version = "1", features = ["derive"] }
-serde_json = "1"
-serde_test = "1"
+serde_json = "=1.0.157"
+serde_test = "=1.0.177"
 priority-queue = { version = "=2.7.0", features = ["serde"] }
 
 [package.metadata.docs.rs]

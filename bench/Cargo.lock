@@ -22,7 +22,9 @@ checksum = "735eaa21a6a5ffb2e84362faaeb90c05ba8e19797ca30428478cb6ea3a4921bc"
 
 [[package]]
 name = "heapdex"
-version = "0.1.0"
+version = "0.1.1"
+source = "registry+https://github.com/rust-lang/crates.io-index"
+checksum = "a44326c2e9da032092cfb9d6afcdfb8996f542986007395265119004ac40ff1c"
 dependencies = [
  "equivalent",
  "hashbrown 0.16.1",
@@ -31,10 +33,18 @@ dependencies = [
 ]
 
 [[package]]
+name = "heapdex"
+version = "0.2.0"
+dependencies = [
+ "serde",
+]
+
+[[package]]
 name = "heapdex-bench"
 version = "0.0.0"
 dependencies = [
- "heapdex",
+ "heapdex 0.1.1",
+ "heapdex 0.2.0",
  "keyed_priority_queue",
  "priority-queue",
 ]

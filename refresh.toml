@@ -19,18 +19,18 @@ migration = [
   "# Cargo.toml: migrating is one line",
   " [dependencies]",
   "- priority-queue = \"2.7\"",
-  "+ priority-queue = { package = \"heapdex\", version = \"0.1\" }",
+  "+ priority-queue = { package = \"heapdex\", version = \"=0.2.0\" }",
 ]
 
 [[stats]]
 label = "faster pop vs priority-queue"
 sub = "{ours} vs {theirs} ns per pop · PriorityQueue · n = 1,000,000"
-from = { file = "bench/results/2026-12-23-apple-m3-max.jsonl", key = "contender", where = { family = "pq", workload = "pop_all", n = 1000000 }, metric = "nsPerOp", ours = "heapdex", theirs = "priority-queue", better = "lower" }
+from = { file = "bench/results/2027-01-01-github-linux-x64.jsonl", key = "contender", where = { family = "pq", workload = "pop_all", n = 1000000 }, metric = "nsPerOp", ours = "heapdex", theirs = "priority-queue", better = "lower" }
 
 [[stats]]
 label = "faster push + pop vs priority-queue"
 sub = "{ours} vs {theirs} ns per operation · PriorityQueue · n = 1,000,000"
-from = { file = "bench/results/2026-12-23-apple-m3-max.jsonl", key = "contender", where = { family = "pq", workload = "push_pop_mix", n = 1000000 }, metric = "nsPerOp", ours = "heapdex", theirs = "priority-queue", better = "lower" }
+from = { file = "bench/results/2027-01-01-github-linux-x64.jsonl", key = "contender", where = { family = "pq", workload = "push_pop_mix", n = 1000000 }, metric = "nsPerOp", ours = "heapdex", theirs = "priority-queue", better = "lower" }
 
 [[stats]]
 label = "on priority-queue's own tests"
@@ -38,15 +38,15 @@ sub = "all 99 tests of priority-queue 2.7.0 pass unmodified against heapdex"
 value = "0 fail"
 
 [bench]
-file = "bench/results/2026-12-23-apple-m3-max.jsonl"
+file = "bench/results/2027-01-01-github-linux-x64.jsonl"
 key = "contender"
 where = { family = "pq", workload = "pop_all", n = 1000000 }
 metric = "nsPerOp"
 title = "PriorityQueue pop, n = 1,000,000"
-caption = "Median of {runs} runs on an {cpu}. Raw data is committed; the chart is generated from it."
+caption = "Median of {runs} runs on a GitHub runner ({cpu}). Raw data is committed; the chart is generated from it."
 unit = "nanoseconds per pop, lower is better"
 rows = [
-  { match = "heapdex", label = "heapdex 0.1.0", ours = true },
+  { match = "heapdex", label = "heapdex 0.2.0", ours = true },
   { match = "keyed_priority_queue", label = "keyed_priority_queue 0.4.2", ours = false },
   { match = "priority-queue", label = "priority-queue 2.7.0", ours = false },
   { match = "std", label = "std BinaryHeap (no keyed operations)", ours = false },

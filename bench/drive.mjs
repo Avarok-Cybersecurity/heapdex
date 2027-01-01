@@ -1,7 +1,7 @@
 // Runs every benchmark cell in 5 fresh processes, in random order, and appends one JSON line
 // per process to bench/results/<date>-<machine>.jsonl with the machine recorded on each line.
 // Waits while the 1-minute load is >= MAX_LOAD or another benchmark is running.
-// Usage: node bench/drive.mjs [--n 1000,100000] [--family pq,dpq] [--reps 5]
+// Usage: node bench/drive.mjs [--n 1000,100000] [--family pq,dpq] [--contender heapdex,std] [--reps 5]
 import { execFileSync, spawnSync } from 'node:child_process';
 import { appendFileSync, mkdirSync } from 'node:fs';
 import os from 'node:os';
@@ -15,6 +15,7 @@ const arg = (name, fallback) => {
 };
 const sizes = arg('n', '1000,100000,1000000').split(',').map(Number);
 const families = arg('family', 'pq,dpq').split(',');
+const contenders = arg('contender', '').split(',').filter((c) => c !== '');
 const reps = Number(arg('reps', '5'));
 const root = new URL('..', import.meta.url).pathname;
 const bin = `${root}bench/target/release/heapdex-bench`;
@@ -35,7 +36,7 @@ const machine = {
 const cells = sh(bin, ['list', sizes.join(',')])
   .split('\n')
   .map((l) => l.split(' '))
-  .filter(([family]) => families.includes(family))
+  .filter(([family, contender]) => families.includes(family) && (contenders.length === 0 || contenders.includes(contender)))
   .map(([family, contender, workload, n]) => [family, contender, workload, Number(n)]);
 
 function quiet() {

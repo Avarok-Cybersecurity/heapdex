@@ -7,18 +7,22 @@ pub const SAMPLES: usize = 5;
 
 
 type HeapdexPq = heapdex::PriorityQueue<u64, u64>;
+type ReleasedPq = heapdex_released::PriorityQueue<u64, u64>;
 type TargetPq = priority_queue::PriorityQueue<u64, u64>;
 type KeyedPq = keyed_priority_queue::KeyedPriorityQueue<u64, u64>;
 type HeapdexDpq = heapdex::DoublePriorityQueue<u64, u64>;
+type ReleasedDpq = heapdex_released::DoublePriorityQueue<u64, u64>;
 type TargetDpq = priority_queue::DoublePriorityQueue<u64, u64>;
 
 /// (family, contender, crate version) for every contender measured.
 pub const CONTENDERS: &[(&str, &str, &str)] = &[
-    ("pq", "heapdex", "0.1.0"),
+    ("pq", "heapdex", "0.2.0"),
+    ("pq", "heapdex-released", "0.1.1"),
     ("pq", "priority-queue", "2.7.0"),
     ("pq", "keyed_priority_queue", "0.4.2"),
     ("pq", "std", "rustc"),
-    ("dpq", "heapdex", "0.1.0"),
+    ("dpq", "heapdex", "0.2.0"),
+    ("dpq", "heapdex-released", "0.1.1"),
     ("dpq", "priority-queue", "2.7.0"),
     ("dpq", "std", "rustc"),
 ];
@@ -40,13 +44,16 @@ fn prepare(family: &str, contender: &str, workload: &str, n: usize) -> Option<Pr
     };
     match (family, contender, low) {
         ("pq", "heapdex", None) => workloads::workload::<HeapdexPq>(workload, n),
+        ("pq", "heapdex-released", None) => workloads::workload::<ReleasedPq>(workload, n),
         ("pq", "priority-queue", None) => workloads::workload::<TargetPq>(workload, n),
         ("pq", "keyed_priority_queue", None) => workloads::workload::<KeyedPq>(workload, n),
         ("pq", "std", None) => workloads::workload::<Std>(workload, n),
         ("dpq", "heapdex", None) => workloads::workload::<Max<HeapdexDpq>>(workload, n),
+        ("dpq", "heapdex-released", None) => workloads::workload::<Max<ReleasedDpq>>(workload, n),
         ("dpq", "priority-queue", None) => workloads::workload::<Max<TargetDpq>>(workload, n),
         ("dpq", "std", None) => workloads::workload::<Std>(workload, n),
         ("dpq", "heapdex", Some(w)) => workloads::workload::<Min<HeapdexDpq>>(w, n),
+        ("dpq", "heapdex-released", Some(w)) => workloads::workload::<Min<ReleasedDpq>>(w, n),
         ("dpq", "priority-queue", Some(w)) => workloads::workload::<Min<TargetDpq>>(w, n),
         ("dpq", "std", Some(w)) => workloads::workload::<StdMin>(w, n),
         _ => None,
