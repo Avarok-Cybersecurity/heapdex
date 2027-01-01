@@ -29,7 +29,7 @@ heapdex. MIT OR Apache-2.0, no `unsafe`, `no_std`.
 
 ---
 
-**Status.** Version 0.2.0, [on crates.io](https://crates.io/crates/heapdex).
+**Status.** Version 0.2.1, [on crates.io](https://crates.io/crates/heapdex).
 
 **What it is.** heapdex is an indexed priority queue for Rust: besides push and pop, it finds an element by its item, so
 you can change an item's priority or remove it in O(log n). `PriorityQueue` pops the greatest priority;
@@ -50,7 +50,7 @@ tables below, [for all three machines](docs/design/05-bench.md#every-cell-on-eve
 
 ```toml
 [dependencies]
-heapdex = "=0.2.0"
+heapdex = "=0.2.1"
 ```
 
 ```rust
@@ -79,7 +79,7 @@ One line in Cargo.toml; no source change:
 ```diff
  [dependencies]
 - priority-queue = "2.7"
-+ priority-queue = { package = "heapdex", version = "=0.2.0" }
++ priority-queue = { package = "heapdex", version = "=0.2.1" }
 ```
 
 The pin is exact, so no later version reaches you before you choose it. `use priority_queue::PriorityQueue;` keeps working. Every public item of priority-queue 2.7.0 maps to a row in
@@ -225,7 +225,7 @@ at 100,000, change-priority 1.60–1.62×. At 1,000 elements they are level, and
 **Can I use it in a commercial or closed-source project?** Yes: heapdex is licensed MIT OR Apache-2.0 at your option and brings no other package.
 
 **How do I migrate from priority-queue?** Change `priority-queue = "2.7"` to
-`priority-queue = { package = "heapdex", version = "=0.2.0" }` in Cargo.toml; no `use` line or call site has to change.
+`priority-queue = { package = "heapdex", version = "=0.2.1" }` in Cargo.toml; no `use` line or call site has to change.
 
 **Should I use std's `BinaryHeap` instead?** If you never change a priority or remove by item, yes: it is 1.6–16×
 faster because it keeps no index. heapdex is for when you need to find an element again.

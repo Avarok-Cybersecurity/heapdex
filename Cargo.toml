@@ -1,6 +1,6 @@
 [package]
 name = "heapdex"
-version = "0.2.0"
+version = "0.2.1"
 edition = "2021"
 rust-version = "1.65"
 description = "Indexed priority queues for Rust: change priority and remove by item. A drop-in replacement for the priority-queue crate 2.7, built on a flat 4-ary heap with a dense position index."
@@ -16,7 +16,8 @@ include = ["src/**/*.rs", "Cargo.toml", "README.md", "LICENSE-MIT", "LICENSE-APA
 
 [features]
 default = ["std"]
-std = ["serde?/std"]
+# Names no optional package: Cargo would write it into the lock file of every user.
+std = []
 # Makes `heapdex::Equivalent` the trait of the `equivalent` crate, as in priority-queue.
 equivalent = ["dep:equivalent"]
 benchmarks = []

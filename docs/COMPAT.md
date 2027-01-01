@@ -22,7 +22,7 @@ Each row names the spec file or edge case (`E`-number, from `docs/spec/edge-case
 One line in `Cargo.toml`, with no change to the code:
 
 ```toml
-priority-queue = { package = "heapdex", version = "=0.2.0" }
+priority-queue = { package = "heapdex", version = "=0.2.1" }
 ```
 
 or depend on `heapdex` directly and alias it once: `use heapdex as priority_queue;`. The

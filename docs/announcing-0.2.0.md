@@ -14,10 +14,11 @@ small targets, this release removes the rest.
 
 ```toml
 [dependencies]
-priority-queue = { package = "heapdex", version = "=0.2.0" }
+priority-queue = { package = "heapdex", version = "=0.2.1" }
 ```
 
-`use priority_queue::PriorityQueue;` keeps working.
+`use priority_queue::PriorityQueue;` keeps working. (The line names 0.2.1: with 0.2.0, `Cargo.lock` also listed serde and six
+packages it needs, though none was built.)
 
 - **If your code implements or names `equivalent::Equivalent`:** add the feature `equivalent`, which makes heapdex use the trait
   of that crate. Lookups by a borrowed form, such as `"text"` for a `String`, work without it.
