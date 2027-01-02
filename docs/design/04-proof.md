@@ -10,7 +10,7 @@
 | no_std | `cargo build --no-default-features` (with and without `serde`) for `thumbv7em-none-eabi` and `wasm32-unknown-unknown` | CI |
 | MSRV | `cargo +1.65 check` with every feature and with none | CI |
 | Miri | the unit, contract and panic-safety tests | CI |
-| Fuzz | not needed: there is no parser; serde input goes through serde's own parsers and is covered by the contract and differential tests | — |
+| Fuzz | `queue` and `double_queue`: any sequence of calls, with a hasher that crowds or spreads the items, against a plain map, which is compared after every call; `saved`: any JSON read as a queue (feature `serde`) is refused exactly when it is no list of pairs, keeps the last priority of a repeated item and reads back equal. Two minutes each on every pull request and push, half an hour each every week. Not covered: panics in the caller's code and leaked iterators, which `tests/panic_safety.rs` and Miri cover | `fuzz/`, `.github/workflows/fuzz.yml` |
 
 Every new check was shown to fail once (the code broken, the check run, the code restored):
 
